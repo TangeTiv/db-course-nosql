@@ -1,0 +1,32 @@
+# 数据与生成物不进版本库
+
+# 生成的数据集（6000 条装备 + 5 万条日志，体积大且可随时重生成）
+data/*.jsonl
+data/*.json
+data/*.csv
+!data/README.md
+
+# 日志与临时输出
+*.log
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 编辑器 / Office 临时文件
+.vscode/
+.idea/
+report/~$*
+~$*
+.DS_Store
+Thumbs.db
+
+# 各人本地的 Agent 工作区（不共享）
+.workbuddy/
+
+# 本地配置与密钥
+.env
+*.local.md
