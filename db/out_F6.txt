@@ -1,0 +1,14 @@
+== 改之前 ==
+  影歌  gold=10200 power=7979 inventory=13 version=14
+
+== 两个「浏览器窗口」用同一个 version=14 同时结算 ==
+  窗口A  HTTP 409  {"ok": false, "code": "VERSION_CONFLICT", "msg": "乐观锁冲突：当前 version=15，请求 version=14，请重新读取面板"}
+  窗口B  HTTP 200  {"ok": true, "data": {"gold": 7600, "power": 8636, "inventory_count": 14, "version": 15}}
+  => 通过：一个 200、一个 409 VERSION_CONFLICT，只有一笔成功
+
+== 改之后 ==
+  影歌  gold=7600（-2600） power=8636 inventory=14 version=15（+1）
+  => 只扣了一次钱、只多了一件、version 只 +1
+
+== 对照：拿着过期 version=14 直接 update_one（没有 version 条件会覆盖别人）==
+  matched_count=0  —— 版本不匹配时 0 命中，写不进去；这就是乐观锁

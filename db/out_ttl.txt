@@ -1,0 +1,6 @@
+等 TTL 监视器（约 75s）...
+battle_logs after TTL = 31712
+characters = 500 | item_templates = 50
+影歌 version=12 power=7308 inventory=12 dur(it_70251)=[87]
+唯一索引生效：插同名 -> DuplicateKeyError code 11000
+remaining ts range: 2026-11-15 13:30:00 ~ 2026-12-14 00:58:00
