@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import sys
+from datetime import datetime
 
 from pymongo import MongoClient
 
@@ -51,6 +52,10 @@ def main():
         if a.drop:
             db[coll].drop()
         docs = list(load_jsonl(path))
+        if coll == "battle_logs":
+            # ts 必须存成 BSON Date，字符串上挂 TTL 索引不生效（TTL 监视器只看 Date/时间戳字段）
+            for d in docs:
+                d["ts"] = datetime.fromisoformat(d["ts"])
         if docs:
             db[coll].insert_many(docs, ordered=False)
         print("%-14s %6d 条  ->  %s.%s" % (fn, len(docs), a.db, coll))
