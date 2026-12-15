@@ -89,6 +89,7 @@
         <div class="card-title">
           <span class="glyph" aria-hidden="true">◈</span> 装备清单
           <span class="tag tag-gold">F1 一次读全</span>
+          <span class="tag tag-rose" title="契约 v1.1 新增：POST /api/char/&lt;name&gt;/discard，$pull 摘掉实例并重算 stats">删 $pull</span>
         </div>
         <div class="inv-meta"><span id="inv-count">—</span></div>
       </div>
@@ -100,7 +101,7 @@
         <button type="button" class="filter-btn" data-slot="boots">战靴</button>
         <button type="button" class="filter-btn" data-slot="ring">戒指</button>
       </div>
-      <p class="hint">点任意一件的耐久按钮 = <code>arrayFilters</code> 按 <code>instance_id</code> 定位更新（<b>F2 头号卖点</b>）；<code>$set:"inventory.2.durability"</code> 按下标硬指，背包一重排就改错东西。</p>
+      <p class="hint">点任意一件的耐久按钮 = <code>arrayFilters</code> 按 <code>instance_id</code> 定位更新（<b>F2 头号卖点</b>）；<code>$set:"inventory.2.durability"</code> 按下标硬指，背包一重排就改错东西。<br>「删除」（点两下确认）= <code>POST …/discard</code>：<code>$pull</code> 摘掉该实例并重算 <code>stats</code>（<b>删装备会掉战力</b>，version+1）。</p>
       <div id="inv-root" class="inv-grid" aria-live="polite"></div>
     </section>
   </div>
@@ -125,7 +126,7 @@
                 title="同一个 version 同时发两次结算请求，验证只有一个成功">并发模拟 ×2</button>
       </div>
       <div id="result-root" aria-live="polite"></div>
-      <p class="hint">双窗口验收：两个浏览器窗口都读「影歌」→ 各点一次结算 → 第一个 200，第二个 409 <code>VERSION_CONFLICT</code>。</p>
+      <p class="hint">双窗口验收：两个浏览器窗口都读「影歌」→ 各点一次结算 → 第一个 200，第二个 409 <code>VERSION_CONFLICT</code>。满仓（冰痕 24/24）再结算 → 409 <code>INVENTORY_FULL</code>。</p>
     </section>
 
     <!-- 接口调用流水 -->
@@ -173,7 +174,7 @@
 
 <footer class="footer">
   <p>数据库系统原理课程设计 · 游戏角色装备系统（MongoDB） · <code>web/server.py</code> 只用 Python 标准库 · 页面数据全部来自 <code>/api/*</code></p>
-  <p class="footer-sub">M3 · sa2360 · 接口契约 v1.0（字段名 / 集合名 / 路径与小组契约一致）</p>
+  <p class="footer-sub">M3 · sa2360 · 接口契约 v1.1（6 个接口：含 discard；字段名 / 集合名 / 路径与小组契约一致）</p>
 </footer>
 
 <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>

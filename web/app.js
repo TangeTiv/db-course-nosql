@@ -24,17 +24,20 @@
     def: { label: '防御' },
     hp: { label: '生命' },
   };
-  const ACTION_CN = { enhance: '强化', settle: '结算', battle: '战斗', equip: '装备' };
+  const ACTION_CN = { enhance: '强化', settle: '结算', discard: '删除', battle: '战斗', equip: '装备' };
   const ERROR_HINT = {
-    VERSION_CONFLICT: '乐观锁冲突：你手上的 version 已过期（另一个窗口 / 另一条写入先成功了）。重新读取面板拿到最新 version 再结算。',
+    VERSION_CONFLICT: '乐观锁冲突：你手上的 version 已过期（另一个窗口 / 另一条写入先成功了）。重新读取面板拿到最新 version 再试。',
     GOLD_NOT_ENOUGH: '金币不足：换一个更便宜的模板，或换一个金币充足的角色（比如 小七 / 冰痕）。',
-    ITEM_NOT_FOUND: '模板不存在：前端静态模板目录和库里 item_templates 对不上（真实模式下请检查模板 id）。',
+    INVENTORY_FULL: '背包已满 24 格：先点装备卡片上的「删除」腾一格（删装备会掉战力），再结算；或切到没满的角色。',
+    ITEM_NOT_FOUND: '装备 / 模板不存在：背包里没有这个 instance_id，或模板 id 不存在（MOCK 重启进程会复位）。',
     CHAR_NOT_FOUND: '角色不存在：换一个角色名再试。',
-    BAD_PARAM: '参数不合法（例如 delta 超出 -10..10、背包已满 24 格、模板与职业不匹配）。',
+    BAD_PARAM: '参数不合法（例如 delta 超出 -10..10 / delta 为 0、模板与角色职业不匹配、version 为负）。',
+    NOT_FOUND: '接口路径不存在：检查请求路径与网关路由（契约 v1.1 共 6 个接口）。',
     INTERNAL: '后端内部错误：看 web/server.py 终端里的 [ERROR] 日志。',
     NETWORK: '连不上网关：确认 web/server.py 还在运行、地址与端口（默认 8080）正确。',
   };
   const MAX_INV = 24;        // 背包 24 格上限（数据模型 §2）
+  const DISCARD_ARM_MS = 4000; // 「删除」两段式确认：点了第一次后多少毫秒内再点才真删
   const POWER_SCALE = 10000; // 战力条满格参考值（只影响条的长度，不影响数字）
 
   // ---------- 小工具 ----------
@@ -66,6 +69,10 @@
     pendingPowerFrom: null,
     highlightIid: null,
     highlightAt: 0,
+    discardBusy: false,      // 删除请求进行中
+    discardArmedIid: null,   // 「删除」两段式确认：当前待确认的 instance_id
+    discardArmedAt: 0,
+    discardTimer: null,
   };
 
   // ==========================================================================
@@ -138,7 +145,7 @@
   }
 
   // ==========================================================================
-  // 数据源状态（/api/health：演示台自检接口，不属契约五接口）
+  // 数据源状态（/api/health：演示台自检接口，不属契约六接口）
   // ==========================================================================
   async function loadHealth() {
     const badge = $('#mode-badge');
@@ -315,7 +322,8 @@
     }
     const now = Date.now();
     const hi = state.highlightIid && now - state.highlightAt < 2200 ? state.highlightIid : null;
-    const busy = state.loading ? ' disabled' : '';
+    const busy = (state.loading || state.discardBusy) ? ' disabled' : '';
+    const armedIid = state.discardArmedIid && now - state.discardArmedAt < DISCARD_ARM_MS ? state.discardArmedIid : null;
 
     root.innerHTML = shown.map((it) => {
       const dur = Math.max(0, Math.min(100, Number(it.durability) || 0));
@@ -346,11 +354,15 @@
           '</div>' +
           '<div class="affix-row">' + affixHtml + '</div>' +
           '<div class="item-actions">' +
-            '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-5" title="delta = -5"' + busy + '>−5</button>' +
-            '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-1" title="delta = -1"' + busy + '>−1</button>' +
-            '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="1" title="delta = +1"' + busy + '>+1</button>' +
-            '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="5" title="delta = +5"' + busy + '>+5</button>' +
-            '<span class="item-actions-lbl">改耐久</span>' +
+            '<div class="dur-btns" role="group" aria-label="改耐久 delta">' +
+              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-5" title="delta = -5"' + busy + '>−5</button>' +
+              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-1" title="delta = -1"' + busy + '>−1</button>' +
+              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="1" title="delta = +1"' + busy + '>+1</button>' +
+              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="5" title="delta = +5"' + busy + '>+5</button>' +
+            '</div>' +
+            '<button type="button" class="del-btn' + (armedIid === it.instance_id ? ' is-armed' : '') + '" data-act="discard" data-iid="' + iid + '" ' +
+              'title="删除这件装备：POST /api/char/' + esc(state.name) + '/discard（$pull inventory，会掉战力）"' + busy + '>' +
+              (armedIid === it.instance_id ? '确认删除？' : '删除') + '</button>' +
           '</div>' +
         '</article>'
       );
@@ -374,16 +386,83 @@
       state.highlightIid = instanceId;
       state.highlightAt = Date.now();
       await loadPanel(state.name, { silent: true }); // 重读面板：同步 durability / version / 日志
-      const vNow = state.char ? state.char.version : versionBefore;
+      const vNow = d.version != null ? d.version : (state.char ? state.char.version : versionBefore);
       toast('ok', item.name + ' 耐久 ' + oldDur + ' → ' + d.durability,
         'arrayFilters 按 instance_id 命中 ' + instanceId + '；战力 ' + fmtNum(d.power) + ' 不变；version ' +
-        versionBefore + ' → ' + vNow + '（面板已重读）');
+        versionBefore + ' → ' + vNow + '（v1.1 响应带回 version，面板已重读）');
     } else {
       const code = (r.payload && r.payload.code) || 'ERROR';
       const msg = (r.payload && r.payload.msg) || ('HTTP ' + r.status);
       toast('err', '强化失败' + (code !== 'ERROR' ? ' · ' + code : ''), msg);
       if (card) card.querySelectorAll('.du-btn').forEach((b) => { b.disabled = false; });
       if (code === 'CHAR_NOT_FOUND' || code === 'ITEM_NOT_FOUND') loadPanel(state.name, { silent: true });
+    }
+  }
+
+  // ==========================================================================
+  // 删除一件装备（契约 v1.1 新增 discard）
+  // ==========================================================================
+  function clearDiscardArm(render) {
+    if (state.discardTimer) { clearTimeout(state.discardTimer); state.discardTimer = null; }
+    const had = state.discardArmedIid;
+    state.discardArmedIid = null;
+    state.discardArmedAt = 0;
+    if (had && render) renderInventory();
+  }
+
+  function onDiscardClick(instanceId) {
+    if (!state.char || state.loading || state.discardBusy) return;
+    const now = Date.now();
+    if (state.discardArmedIid === instanceId && now - state.discardArmedAt < DISCARD_ARM_MS) {
+      clearDiscardArm(false);
+      doDiscard(instanceId);
+      return;
+    }
+    // 第一下只“上膛”，不删；4 秒内再点同一件才真正发 DELETE 请求
+    state.discardArmedIid = instanceId;
+    state.discardArmedAt = now;
+    if (state.discardTimer) clearTimeout(state.discardTimer);
+    state.discardTimer = setTimeout(function () {
+      state.discardTimer = null;
+      if (state.discardArmedIid === instanceId) {
+        state.discardArmedIid = null;
+        state.discardArmedAt = 0;
+        renderInventory();
+      }
+    }, DISCARD_ARM_MS);
+    renderInventory();
+  }
+
+  async function doDiscard(instanceId) {
+    const c = state.char;
+    if (!c || state.loading || state.discardBusy) return;
+    const item = (c.inventory || []).find((it) => it.instance_id === instanceId);
+    if (!item) return;
+    const name = state.name;
+    const version = c.version;
+    const prevPower = Number(c.stats && c.stats.power) || 0;
+    state.discardBusy = true;
+    renderInventory(); // 全部按钮先禁用
+
+    const r = await api('POST', '/api/char/' + encodeURIComponent(name) + '/discard',
+      { instance_id: instanceId, version: version });
+    state.discardBusy = false;
+
+    if (r.payload && r.payload.ok && r.payload.data) {
+      const d = r.payload.data;
+      clearDiscardArm(false);
+      await loadPanel(name, { silent: true }); // 重读面板：库存 -1、战力 / version 同步、日志新增
+      const diff = Number(d.power) - prevPower;
+      toast('ok', '已删除 ' + item.name + '（' + instanceId + '）',
+        '$pull 摘掉该实例并重算 stats：战力 ' + fmtNum(prevPower) + ' → ' + fmtNum(d.power) +
+        '（' + (diff >= 0 ? '+' : '−') + fmtNum(Math.abs(diff)) + '）· 库存 ' + d.inventory_count +
+        ' 件 · version ' + version + ' → ' + d.version);
+    } else {
+      const code = (r.payload && r.payload.code) || 'ERROR';
+      const msg = (r.payload && r.payload.msg) || ('HTTP ' + r.status);
+      toast('err', '删除失败' + (code !== 'ERROR' ? ' · ' + code : ''), msg);
+      renderInventory();
+      if (code === 'ITEM_NOT_FOUND' || code === 'CHAR_NOT_FOUND') loadPanel(name, { silent: true });
     }
   }
 
@@ -648,6 +727,7 @@
     if (!name) { toast('err', '角色名不能为空', '请输入角色名，例如 影歌'); return false; }
     if (state.loading && silent) return false;
 
+    clearDiscardArm(false);
     state.loading = true;
     const btnLoad = $('#btn-load');
     if (btnLoad) btnLoad.disabled = true;
@@ -752,7 +832,7 @@
     }
     root.innerHTML = rows.map((row) => {
       const act = String(row.action || '');
-      const actCls = ['enhance', 'settle', 'battle', 'equip'].indexOf(act) >= 0 ? 'act-' + act : '';
+      const actCls = ['enhance', 'settle', 'discard', 'battle', 'equip'].indexOf(act) >= 0 ? 'act-' + act : '';
       return '<div class="log-row">' +
         '<span class="log-ts">' + esc(fmtTime(row.ts)) + '</span>' +
         '<span class="log-act ' + actCls + '">' + esc(ACTION_CN[act] || act || '—') + '</span>' +
@@ -798,11 +878,22 @@
       renderInventory();
     });
 
-    // 强化按钮（事件委托：装备卡片是动态重画的）
+    // 强化 / 删除按钮（事件委托：装备卡片是动态重画的）
     $('#inv-root').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-act="enhance"]');
-      if (!btn || btn.disabled) return;
-      doEnhance(btn.dataset.iid, Number(btn.dataset.delta), btn);
+      const enhBtn = e.target.closest('button[data-act="enhance"]');
+      if (enhBtn) {
+        if (enhBtn.disabled) return;
+        clearDiscardArm(true); // 点强化就取消“待确认删除”
+        doEnhance(enhBtn.dataset.iid, Number(enhBtn.dataset.delta), enhBtn);
+        return;
+      }
+      const delBtn = e.target.closest('button[data-act="discard"]');
+      if (delBtn) {
+        if (delBtn.disabled) return;
+        onDiscardClick(delBtn.dataset.iid);
+        return;
+      }
+      clearDiscardArm(true); // 点卡片空白处取消待确认
     });
 
     // 结算按钮

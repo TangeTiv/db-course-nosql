@@ -813,6 +813,44 @@ code {
   padding-top: 9px;
   border-top: 1px dashed var(--line);
 }
+.dur-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+/* 删除按钮（契约 v1.1 discard）：两段式确认，第一下上膛（is-armed），第二下才真删 */
+.del-btn {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 125, 143, 0.3);
+  background: rgba(255, 125, 143, 0.06);
+  color: #ffafba;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.del-btn:hover:not(:disabled) {
+  color: #ffd7dc;
+  border-color: rgba(255, 125, 143, 0.56);
+  background: var(--rose-soft);
+}
+.del-btn:focus-visible { outline: 2px solid rgba(255, 125, 143, 0.6); outline-offset: 2px; }
+.del-btn:active:not(:disabled) { transform: scale(0.95); }
+.del-btn:disabled { opacity: 0.4; cursor: wait; }
+.del-btn.is-armed {
+  color: #2a0d13;
+  background: #ff8b9b;
+  border-color: #ffb3bf;
+  box-shadow: 0 0 14px -4px rgba(255, 125, 143, 0.75);
+}
+.del-btn.is-armed:hover:not(:disabled) { color: #2a0d13; background: #ffa3b0; }
 .du-btn {
   min-width: 34px;
   padding: 4px 6px;
@@ -834,8 +872,7 @@ code {
 }
 .du-btn:active:not(:disabled) { transform: scale(0.95); }
 .du-btn:disabled { opacity: 0.4; cursor: wait; }
-.item-actions-lbl {
-  margin-left: auto;
+.dur-btns-lbl {
   font-size: 10px;
   letter-spacing: 0.12em;
   color: var(--faint);
@@ -1127,6 +1164,7 @@ code {
 .log-act.act-settle { color: #c9b8ff; border-color: rgba(167, 139, 250, 0.36); background: var(--violet-soft); }
 .log-act.act-battle { color: #ffa3b0; border-color: rgba(255, 125, 143, 0.36); background: var(--rose-soft); }
 .log-act.act-equip { color: #86e9c7; border-color: rgba(83, 214, 168, 0.34); background: var(--jade-soft); }
+.log-act.act-discard { color: #ffafba; border-color: rgba(255, 125, 143, 0.36); background: var(--rose-soft); }
 .log-detail { color: #cbd2f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .log-empty, .stats-error {
   padding: 16px 4px;

@@ -5,7 +5,8 @@ M3 · B/S 客户端网关（web/server.py）
 
 一句话：浏览器只连这一个端口（8080）。它做两件事——
   1) 静态服务：把 web/ 下的页面（index.html / app.js / style.css / catalog.js）发出去；
-  2) 接口路由：/api/* 按《接口契约 v1.0》路由到后端，先做参数校验，再把 JSON 原样回给前端。
+  2) 接口路由：/api/* 按《接口契约 v1.1》的 6 个接口（含 v1.1 新增 discard）路由到后端，
+     先做参数校验，再把 JSON 原样回给前端。
 
 为什么只用标准库（答辩必问）：
   VM 上只有 python3（没有 pip3、不能装 Flask/FastAPI，磁盘只剩 ~600MB），
@@ -40,7 +41,7 @@ WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(WEB_DIR)
 WEB_DIR_REAL = os.path.realpath(WEB_DIR)
 
-MAX_BODY_BYTES = 64 * 1024       # 请求体上限：5 个接口里最大的也就几十字节
+MAX_BODY_BYTES = 64 * 1024       # 请求体上限：6 个接口里最大的也就几十字节
 API_TIMEOUT_SEC = 15             # 反代模式下的上游超时
 LOG_LIMIT_DEFAULT = 50
 LOG_LIMIT_MAX = 200
@@ -63,6 +64,7 @@ ROUTES = [
     ("char_get",    re.compile(r"^/api/char/([^/]+)$"),             "GET"),
     ("enhance",     re.compile(r"^/api/char/([^/]+)/enhance$"),     "POST"),
     ("settle",      re.compile(r"^/api/char/([^/]+)/settle$"),      "POST"),
+    ("discard",     re.compile(r"^/api/char/([^/]+)/discard$"),     "POST"),
     ("logs",        re.compile(r"^/api/logs/([^/]+)$"),             "GET"),
 ]
 
@@ -131,6 +133,9 @@ class MockBackendAdapter:
     def settle(self, name, template_id, version):
         return self._mock.settle(name, template_id, version)
 
+    def discard(self, name, instance_id, version):
+        return self._mock.discard(name, instance_id, version)
+
     def class_stats(self):
         return self._mock.class_stats()
 
@@ -145,8 +150,9 @@ class ModuleBackend:
       A) 推荐：handle_api(method, path, query, body) -> (http_status, payload)
                method="GET"/"POST"；path 是解码后的完整路径如 "/api/char/影歌"；
                query 是 dict[str, str]（同名参数取最后一个）；POST 的 body 是 dict。
-      B) 五个函数：get_char(name) / enhance(name, instance_id, delta) /
-               settle(name, template_id, version) / class_stats() / logs(name, limit)
+      B) 六个函数：get_char(name) / enhance(name, instance_id, delta) /
+               settle(name, template_id, version) / discard(name, instance_id, version) /
+               class_stats() / logs(name, limit)
          返回值统一为 (http_status, payload) 或 payload dict（ok=true 视作 200）。
     """
 
@@ -197,6 +203,11 @@ class ModuleBackend:
         body = {"instance_id": template_id, "version": version}
         return self._call("POST", "/api/char/%s/settle" % name, {}, body,
                           "settle", name, template_id, version)
+
+    def discard(self, name, instance_id, version):
+        body = {"instance_id": instance_id, "version": version}
+        return self._call("POST", "/api/char/%s/discard" % name, {}, body,
+                          "discard", name, instance_id, version)
 
     def class_stats(self):
         return self._call("GET", "/api/class/stats", {}, None, "class_stats")
@@ -249,6 +260,10 @@ class UpstreamBackend:
     def settle(self, name, template_id, version):
         return self._req("POST", "/api/char/%s/settle" % urllib.parse.quote(name),
                          {"instance_id": template_id, "version": version})
+
+    def discard(self, name, instance_id, version):
+        return self._req("POST", "/api/char/%s/discard" % urllib.parse.quote(name),
+                         {"instance_id": instance_id, "version": version})
 
     def class_stats(self):
         return self._req("GET", "/api/class/stats")
@@ -427,7 +442,7 @@ class Handler(BaseHTTPRequestHandler):
                     "mode": mode,
                     "mock": mode.startswith("mock"),
                     "backend": backend.label,
-                    "contract": "v1.0",
+                    "contract": "v1.1",
                     "time": now_iso(),
                 }
                 if mode == "mock-fallback":
@@ -502,6 +517,21 @@ class Handler(BaseHTTPRequestHandler):
                 if version < 0:
                     return self._send_json(400, err_payload("BAD_PARAM", "version 不能为负数"))
                 status, payload = backend.settle(name, template_id.strip(), version)
+                return self._send_json(status, payload)
+
+            # ----- POST /api/char/<name>/discard（v1.1 新增：删除一件装备，实例 id）-----
+            if route == "discard":
+                instance_id = body.get("instance_id")  # 这里是背包里的实例 id（不是模板 id）
+                if not isinstance(instance_id, str) or not instance_id.strip():
+                    return self._send_json(400, err_payload("BAD_PARAM", "instance_id 必填且必须是实例 id 字符串"))
+                if len(instance_id) > 64:
+                    return self._send_json(400, err_payload("BAD_PARAM", "instance_id 过长"))
+                version = body.get("version")
+                if not is_int(version):
+                    return self._send_json(400, err_payload("BAD_PARAM", "version 必填且必须为整数"))
+                if version < 0:
+                    return self._send_json(400, err_payload("BAD_PARAM", "version 不能为负数"))
+                status, payload = backend.discard(name, instance_id.strip(), version)
                 return self._send_json(status, payload)
 
             return self._send_json(404, err_payload("NOT_FOUND", "接口不存在：%s" % decoded_path))

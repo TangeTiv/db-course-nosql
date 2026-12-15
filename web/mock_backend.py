@@ -3,7 +3,7 @@
 """
 MOCK 后端（M3 自用，只在 MOCK=1 / 未接入真实接口时生效）。
 
-它是什么：一个纯内存的"假 M1+M2"，把 5 个接口在内存里按契约语义跑一遍，让前端不必等后端。
+它是什么：一个纯内存的"假 M1+M2"，把《接口契约 v1.1》的 6 个接口在内存里按契约语义跑一遍，让前端不必等后端。
 它不是什么：真实模式不 import 这个文件；真实数据在 MongoDB（VM 192.168.174.130:27017, 库 game）。
 
 为什么 MOCK 也要把 404 / 409 做对：
@@ -12,6 +12,11 @@ MOCK 后端（M3 自用，只在 MOCK=1 / 未接入真实接口时生效）。
 
 数据来源：web/mock_data.json —— 由 web/build_mock_data.py 从 M1 的 data/gen_chars.py
 真实输出里抽取，影歌 = 法师/Lv47/gold 12800/12 件/version 12/power 7308，与库里一致。
+
+v1.1 对齐（2026-12-15）：
+  - 所有写操作（enhance / settle / discard）成功都 version+1，响应必须回新的 version；
+  - 背包满 24 格 → 409 INVENTORY_FULL（不再是 400 BAD_PARAM）；
+  - 新增 discard：删掉一件装备（$pull inventory），必须重算 stats（战力会掉）。
 """
 import copy
 import json
@@ -22,6 +27,25 @@ from datetime import datetime, timedelta, timezone
 TZ = timezone(timedelta(hours=8))
 MAX_INVENTORY = 24  # 背包 24 格上限（数据模型 §2）
 MAX_ENHANCE_DELTA = 10
+
+# 战力公式（契约 v1.1 §4 唯一口径，与 data/gen_chars.py 完全一致）：
+#   item_power = round(base_power * (1 + 0.12 * enhance)) + Σ(value * AFFIX_WEIGHT[key])
+#   stats.power = Σ 各件 item_power（逐件 round 后再求和）
+# 删装备后用它从剩余背包重算 stats（不能只做减法：要跟 M1 的口径逐位对齐）。
+AFFIX_WEIGHT = {
+    "crit": 1500, "haste": 1200,
+    "int": 6, "str": 6, "agi": 6,
+    "atk": 8, "def": 8,
+    "hp": 0.5,
+}
+
+
+def item_power(tpl, enhance, affixes):
+    """单件装备战力：与 data/gen_chars.py 的 item_power() 同式同舍入。"""
+    p = round(tpl["base_power"] * (1 + 0.12 * enhance))
+    for a in affixes:
+        p += a["value"] * AFFIX_WEIGHT.get(a["key"], 0)
+    return round(p)
 
 
 def now_iso():
@@ -34,7 +58,7 @@ def _err(status, code, msg):
 
 
 class MockBackend:
-    """内存后端：实现与接口契约 v1.0 相同的 5 个操作，返回 (http_status, payload_dict)。"""
+    """内存后端：实现与接口契约 v1.1 相同的 6 个操作，返回 (http_status, payload_dict)。"""
 
     mode = "mock"
 
@@ -79,7 +103,18 @@ class MockBackend:
     def _add_log(self, name, action, detail):
         self._logs.setdefault(name, []).insert(0, {"ts": now_iso(), "action": action, "detail": detail})
 
-    # ---------- 5 个接口 ----------
+    def _recompute_stats(self, c):
+        """从 inventory 重算 stats（契约 v1.1 §4 公式）；discard 后用。"""
+        power = attack = defense = 0
+        for it in c["inventory"]:
+            tpl = self._templates[it["template_id"]]
+            enh = it["enhance"]
+            attack += round(tpl["base_attack"] * (1 + 0.12 * enh))
+            defense += round(tpl["base_defense"] * (1 + 0.12 * enh))
+            power += item_power(tpl, enh, it["affixes"])
+        return {"attack": attack, "defense": defense, "power": power}
+
+    # ---------- 6 个接口 ----------
     def get_char(self, name):
         with self._lock:
             c = self._chars.get(name)
@@ -105,7 +140,7 @@ class MockBackend:
             old = item["durability"]
             new = max(0, min(100, old + delta))
             item["durability"] = new
-            # 数据模型 §2：version 每次成功写入 +1 -> 前端成功后会重读面板同步 version
+            # v1.1：所有写操作 version +1，且响应必须回新的 version（前端靠它做下一次乐观锁）
             c["version"] += 1
             c["updated_at"] = now_iso()
             self._add_log(name, "enhance", "%s 耐久 %d → %d" % (self._name_of(item["template_id"]), old, new))
@@ -114,6 +149,7 @@ class MockBackend:
                 "enhance": item["enhance"],
                 "durability": new,
                 "power": c["stats"]["power"],  # 改耐久不改战力（契约 §2.2）
+                "version": c["version"],       # v1.1 新增
             }}
 
     def settle(self, name, template_id, version):
@@ -135,8 +171,8 @@ class MockBackend:
                 return _err(409, "GOLD_NOT_ENOUGH",
                             "金币不足：%s 需要 %d 金币，当前只有 %d" % (tpl["name"], tpl["price"], c["gold"]))
             if len(c["inventory"]) >= MAX_INVENTORY:
-                # 契约错误码表里没有"背包满"，按 BAD_PARAM 的"越界"语义返回；已在 SYNC 里提请组里确认
-                return _err(400, "BAD_PARAM", "背包已满（%d 格上限），无法再获得装备" % MAX_INVENTORY)
+                # v1.1：背包满 24 格有正式错误码 409 INVENTORY_FULL（不再是 400 BAD_PARAM）
+                return _err(409, "INVENTORY_FULL", "背包已满（%d 格上限），无法再获得装备；先删除一件再结算" % MAX_INVENTORY)
 
             new_item = {
                 "instance_id": self._new_instance_id(),
@@ -156,6 +192,39 @@ class MockBackend:
             self._add_log(name, "settle", "副本结算获得 1 件装备：%s" % tpl["name"])
             return 200, {"ok": True, "data": {
                 "gold": c["gold"],
+                "power": c["stats"]["power"],
+                "inventory_count": len(c["inventory"]),
+                "version": c["version"],
+            }}
+
+    def discard(self, name, instance_id, version):
+        """v1.1 新增：删除一件装备（$pull inventory + 重算 stats + version+1）。
+
+        契约 §2.6：删装备会掉战力，stats 必须一起重算（否则面板 11 件却还是 12 件的战力）。
+        乐观锁与 settle 同款：version 不一致先 409 VERSION_CONFLICT。
+        真实库的写法是 findOneAndUpdate({name, version: v}, {$pull: ..., $set: {stats, version: v+1}})。
+        """
+        with self._lock:
+            c = self._chars.get(name)
+            if not c:
+                return _err(404, "CHAR_NOT_FOUND", "角色不存在：%s" % name)
+            item = next((it for it in c["inventory"] if it["instance_id"] == instance_id), None)
+            if not item:
+                return _err(404, "ITEM_NOT_FOUND", "背包里没有装备实例：%s" % instance_id)
+            if c["version"] != version:
+                return _err(409, "VERSION_CONFLICT",
+                            "乐观锁冲突：当前 version=%d，请求 version=%d，请重新读取面板" % (c["version"], version))
+
+            old_power = c["stats"]["power"]
+            item_name = self._name_of(item["template_id"])
+            c["inventory"].remove(item)
+            c["stats"] = self._recompute_stats(c)   # 必须重算：战力会掉
+            c["version"] += 1
+            c["updated_at"] = now_iso()
+            self._add_log(name, "discard", "删除装备 %s（%s），战力 %d → %d" % (
+                item_name, instance_id, old_power, c["stats"]["power"]))
+            return 200, {"ok": True, "data": {
+                "instance_id": instance_id,
                 "power": c["stats"]["power"],
                 "inventory_count": len(c["inventory"]),
                 "version": c["version"],
