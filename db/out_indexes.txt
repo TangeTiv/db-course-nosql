@@ -1,0 +1,21 @@
+-- 建索引前 --
+  characters     _id_               keys=SON([('_id', 1)]) 
+  item_templates _id_               keys=SON([('_id', 1)]) 
+  battle_logs    _id_               keys=SON([('_id', 1)]) 
+create_index ok  characters     u_name             [('name', 1)] {'unique': True, 'name': 'u_name'}
+create_index ok  characters     ix_inv_instance    [('inventory.instance_id', 1)] {'name': 'ix_inv_instance'}
+create_index ok  characters     ix_inv_affix_key   [('inventory.affixes.key', 1)] {'name': 'ix_inv_affix_key'}
+create_index ok  battle_logs    ttl_ts_30d         [('ts', 1)] {'name': 'ttl_ts_30d', 'expireAfterSeconds': 2592000}
+create_index ok  battle_logs    ix_player_ts       [('player', 1), ('ts', -1)] {'name': 'ix_player_ts'}
+-- 建索引后 --
+  characters     _id_               keys=SON([('_id', 1)]) 
+  characters     ix_inv_affix_key   keys=SON([('inventory.affixes.key', 1)]) 
+  characters     ix_inv_instance    keys=SON([('inventory.instance_id', 1)]) 
+  characters     u_name             keys=SON([('name', 1)]) unique 
+  item_templates _id_               keys=SON([('_id', 1)]) 
+  battle_logs    _id_               keys=SON([('_id', 1)]) 
+  battle_logs    ix_player_ts       keys=SON([('player', 1), ('ts', -1)]) 
+  battle_logs    ttl_ts_30d         keys=SON([('ts', 1)]) ttl=2592000
+count characters     500
+count battle_logs    50000
+提示：TTL 监视器约 60s 跑一次；30 天前的日志会被自动删掉，过一分钟再数一次 battle_logs。

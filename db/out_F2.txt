@@ -1,0 +1,19 @@
+== 改之前 ==
+  角色 影歌  version=12  power=7308  背包 12 件
+  目标 it_70251 在 inventory[5]（enhance=6 durability=87）
+  对照：inventory[2] 是 it_33057 —— 如果写 $set:{"inventory.2.durability":...} 改的是它，不是目标
+
+== update_one + arrayFilters ==
+  filter   : {"name": '影歌', "inventory.instance_id": 'it_70251'}
+  update   : {"$set": {"inventory.$[e].durability": 86}, "$inc": {"version": 1}}
+  arrayFilters: [{"e.instance_id": 'it_70251'}]
+
+== 结果 ==
+  matched_count=1 modified_count=1
+  it_70251 durability 87 -> 86 | version 12 -> 13 | power 7308 -> 7308（耐久不改战力）
+  其余 11 件装备的 durability 一个都没动（只有 instance_id 命中的那件被改）
+
+关系库等价（要两条语句、先定位再改）:
+  SELECT instance_id FROM inventory_item WHERE owner_id = (SELECT id FROM characters WHERE name = ...) OFFSET 5 LIMIT 1;
+  UPDATE inventory_item SET durability = durability + (-1) WHERE instance_id = 'it_70251';
+  文档库：一条 update_one，按元素自身条件命中，背包重排也不用改代码。
