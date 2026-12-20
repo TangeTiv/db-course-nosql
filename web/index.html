@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MMORPG 角色装备系统演示台 · MongoDB 文档模型 · 数据库系统原理课程设计">
+<title>幻境装备台 · MMORPG 角色装备演示</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131831'/%3E%3Cpath d='M16 5l8 9-8 13-8-13z' fill='%23f3c97a'/%3E%3Cpath d='M16 5l8 9h-8z' fill='%23fff0cf'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 背景装饰：两个光晕 + 细网格，纯 CSS，不依赖任何外部资源 -->
+<div class="bg-fx" aria-hidden="true">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="grid-mask"></span>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+        <path d="M16 3.5 26 13l-10 15.5L6 13z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M16 3.5 26 13H16z" fill="currentColor" opacity=".55"/>
+        <path d="M16 13v10" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>幻境装备台 <span class="brand-en">MIRAGE GEAR CONSOLE</span></h1>
+      <p>MMORPG 角色资产系统 · MongoDB 文档模型 · 数据库系统原理课程设计</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div id="mode-badge" class="mode-badge mode-loading" role="status" title="数据源状态">
+      <span class="dot"></span><span id="mode-text">连接中…</span>
+    </div>
+  </div>
+</header>
+
+<div id="mock-banner" class="banner hidden" role="status">
+  <span class="banner-ico" aria-hidden="true">!</span>
+  <span id="banner-text"></span>
+</div>
+
+<main class="layout">
+  <!-- ============ 左列：角色 + 装备 ============ -->
+  <div class="col-main">
+
+    <!-- 角色选择 -->
+    <section class="card toolbar" aria-label="角色选择">
+      <form id="char-form" class="char-form" autocomplete="off">
+        <label for="char-name" class="toolbar-label">角色</label>
+        <input id="char-name" name="name" list="char-suggestions" value="影歌" maxlength="32"
+               placeholder="输入角色名，如 影歌" spellcheck="false" aria-label="角色名">
+        <datalist id="char-suggestions">
+          <option value="影歌"></option>
+          <option value="阿-木"></option>
+          <option value="小七"></option>
+          <option value="冰痕"></option>
+        </datalist>
+        <button type="submit" id="btn-load" class="btn btn-primary">读取面板</button>
+      </form>
+      <div class="quick-chars" id="quick-chars">
+        <span class="quick-label">快捷</span>
+        <button type="button" class="chip-btn" data-char="影歌">影歌<em>契约示例</em></button>
+        <button type="button" class="chip-btn" data-char="阿-木">阿-木<em>单件边界</em></button>
+        <button type="button" class="chip-btn" data-char="小七">小七</button>
+        <button type="button" class="chip-btn" data-char="冰痕">冰痕<em>24 格满仓</em></button>
+      </div>
+    </section>
+
+    <!-- 角色面板（F1） -->
+    <section class="card hero" aria-label="角色面板">
+      <div id="hero-root" aria-live="polite">
+        <div class="hero-skeleton">
+          <div class="sk sk-avatar"></div>
+          <div class="sk-lines">
+            <div class="sk sk-line w40"></div>
+            <div class="sk sk-line w60"></div>
+          </div>
+          <div class="sk sk-power"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 装备清单（F1 的 inventory 数组 + F2 入口） -->
+    <section class="card inv-card" aria-label="装备清单">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="glyph" aria-hidden="true">◈</span> 装备清单
+          <span class="tag tag-gold">F1 一次读全</span>
+          <span class="tag tag-rose" title="契约 v1.1 新增：POST /api/char/&lt;name&gt;/discard，$pull 摘掉实例并重算 stats">删 $pull</span>
+        </div>
+        <div class="inv-meta"><span id="inv-count">—</span></div>
+      </div>
+      <div class="inv-filter" id="inv-filter" role="group" aria-label="按槽位筛选">
+        <button type="button" class="filter-btn active" data-slot="all">全部</button>
+        <button type="button" class="filter-btn" data-slot="weapon">武器</button>
+        <button type="button" class="filter-btn" data-slot="armor">护甲</button>
+        <button type="button" class="filter-btn" data-slot="helm">头盔</button>
+        <button type="button" class="filter-btn" data-slot="boots">战靴</button>
+        <button type="button" class="filter-btn" data-slot="ring">戒指</button>
+      </div>
+      <p class="hint">点任意一件的耐久按钮 = <code>arrayFilters</code> 按 <code>instance_id</code> 定位更新（<b>F2 头号卖点</b>）；<code>$set:"inventory.2.durability"</code> 按下标硬指，背包一重排就改错东西。<br>「删除」（点两下确认）= <code>POST …/discard</code>：<code>$pull</code> 摘掉该实例并重算 <code>stats</code>（<b>删装备会掉战力</b>，version+1）。</p>
+      <div id="inv-root" class="inv-grid" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- ============ 右列：结算 + 请求流水 ============ -->
+  <aside class="col-side">
+
+    <!-- 副本结算（F5 原子 + F6 乐观锁） -->
+    <section class="card settle-card" aria-label="副本结算">
+      <div class="card-head">
+        <div class="card-title"><span class="glyph" aria-hidden="true">✦</span> 副本结算</div>
+        <div class="title-tags"><span class="tag tag-violet">F5 原子</span><span class="tag tag-jade">F6 乐观锁</span></div>
+      </div>
+      <p class="settle-desc">一条 <code>findOneAndUpdate</code>：<code>$inc gold</code> + <code>$push inventory</code> + <code>$set stats</code>，并带上 <code>version</code> 条件——不加锁，靠单文档原子性。</p>
+      <div id="settle-root">
+        <div class="sk sk-line w60" style="margin-bottom:10px"></div>
+        <div class="sk sk-line w100"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-settle" class="btn btn-primary" disabled>结算（用当前 version）</button>
+        <button type="button" id="btn-concurrent" class="btn btn-ghost" disabled
+                title="同一个 version 同时发两次结算请求，验证只有一个成功">并发模拟 ×2</button>
+      </div>
+      <div id="result-root" aria-live="polite"></div>
+      <p class="hint">双窗口验收：两个浏览器窗口都读「影歌」→ 各点一次结算 → 第一个 200，第二个 409 <code>VERSION_CONFLICT</code>。满仓（冰痕 24/24）再结算 → 409 <code>INVENTORY_FULL</code>。</p>
+    </section>
+
+    <!-- 接口调用流水 -->
+    <section class="card apilog-card" aria-label="接口调用流水">
+      <div class="card-head">
+        <div class="card-title"><span class="glyph" aria-hidden="true">≋</span> 接口调用流水</div>
+        <span class="tag tag-line">前端不连库</span>
+      </div>
+      <p class="hint">页面里每个数字都来自下面这些 <code>/api</code> 请求的响应，前端只渲染。</p>
+      <ol id="api-log-list" class="api-log" aria-live="polite"></ol>
+    </section>
+  </aside>
+
+  <!-- ============ 底部：职业统计 + 战斗日志 ============ -->
+  <div class="bottom-grid">
+    <!-- 职业战力统计（F3） -->
+    <section class="card stats-card" aria-label="职业战力统计">
+      <div class="card-head">
+        <div class="card-title"><span class="glyph" aria-hidden="true">▤</span> 职业战力统计</div>
+        <span class="tag tag-gold">F3 聚合</span>
+      </div>
+      <div id="stats-root" aria-live="polite"></div>
+      <p class="hint">聚合管道：<code>$match</code> → <code>$unwind inventory</code> → <code>$group</code> → <code>$avg / $max</code>。数字由后端算好，前端只负责画——<b>这个数字不是我编的</b>。</p>
+    </section>
+
+    <!-- 战斗日志（F7 TTL） -->
+    <section class="card logs-card" aria-label="战斗日志">
+      <div class="card-head">
+        <div class="card-title"><span class="glyph" aria-hidden="true">☰</span> 战斗日志</div>
+        <div class="log-controls">
+          <div class="log-limit" id="log-limit" role="group" aria-label="日志条数">
+            <button type="button" class="filter-btn" data-limit="20">20</button>
+            <button type="button" class="filter-btn active" data-limit="50">50</button>
+            <button type="button" class="filter-btn" data-limit="100">100</button>
+            <button type="button" class="filter-btn" data-limit="200">200</button>
+          </div>
+          <span class="tag tag-jade" title="battle_logs.ts 上挂了 TTL 索引，30 天前自动过期">F7 TTL · 30 天</span>
+        </div>
+      </div>
+      <div id="logs-root" class="logs-root" aria-live="polite"></div>
+      <p class="hint">按 <code>ts</code> 倒序取最近 N 条；<code>ts</code> 上建 <code>expireAfterSeconds=2592000</code>，30 天前的日志由 MongoDB 自动清掉，不用定时任务。</p>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>数据库系统原理课程设计 · 游戏角色装备系统（MongoDB） · <code>web/server.py</code> 只用 Python 标准库 · 页面数据全部来自 <code>/api/*</code></p>
+  <p class="footer-sub">M3 · sa2360 · 接口契约 v1.1（6 个接口：含 discard；字段名 / 集合名 / 路径与小组契约一致）</p>
+</footer>
+
+<div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+<script src="catalog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

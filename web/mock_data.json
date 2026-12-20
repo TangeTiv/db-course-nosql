@@ -1,0 +1,2944 @@
+{
+ "_source": "data/gen_chars.py (seed=20261214) 抽取；与真实 MongoDB 数据逐字段一致",
+ "_note": "MOCK 模式只读这份数据；真实模式不读它，走 server/api_query.py",
+ "now": "2026-12-14T09:00:00+08:00",
+ "templates": [
+  {
+   "template_id": "T_WARRIOR_WEAPON_01",
+   "name": "铁剑",
+   "slot": "weapon",
+   "class_tag": "warrior",
+   "price": 900,
+   "base_power": 202,
+   "base_attack": 50,
+   "base_defense": 0,
+   "max_affix": 1,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_WEAPON_02",
+   "name": "精钢长剑",
+   "slot": "weapon",
+   "class_tag": "warrior",
+   "price": 1600,
+   "base_power": 300,
+   "base_attack": 75,
+   "base_defense": 0,
+   "max_affix": 2,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_WEAPON_03",
+   "name": "断岳巨斧",
+   "slot": "weapon",
+   "class_tag": "warrior",
+   "price": 2400,
+   "base_power": 381,
+   "base_attack": 95,
+   "base_defense": 0,
+   "max_affix": 3,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_ARMOR_01",
+   "name": "皮甲",
+   "slot": "armor",
+   "class_tag": "warrior",
+   "price": 1000,
+   "base_power": 205,
+   "base_attack": 0,
+   "base_defense": 41,
+   "max_affix": 1,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_ARMOR_02",
+   "name": "锁子甲",
+   "slot": "armor",
+   "class_tag": "warrior",
+   "price": 1700,
+   "base_power": 292,
+   "base_attack": 0,
+   "base_defense": 58,
+   "max_affix": 2,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_ARMOR_03",
+   "name": "板甲",
+   "slot": "armor",
+   "class_tag": "warrior",
+   "price": 2400,
+   "base_power": 397,
+   "base_attack": 0,
+   "base_defense": 79,
+   "max_affix": 3,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_HELM_01",
+   "name": "铁盔",
+   "slot": "helm",
+   "class_tag": "warrior",
+   "price": 1000,
+   "base_power": 220,
+   "base_attack": 0,
+   "base_defense": 44,
+   "max_affix": 1,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_HELM_02",
+   "name": "钢制头盔",
+   "slot": "helm",
+   "class_tag": "warrior",
+   "price": 1600,
+   "base_power": 290,
+   "base_attack": 0,
+   "base_defense": 58,
+   "max_affix": 2,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_HELM_03",
+   "name": "狮头战盔",
+   "slot": "helm",
+   "class_tag": "warrior",
+   "price": 2600,
+   "base_power": 383,
+   "base_attack": 0,
+   "base_defense": 76,
+   "max_affix": 3,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_BOOTS_01",
+   "name": "皮靴",
+   "slot": "boots",
+   "class_tag": "warrior",
+   "price": 1000,
+   "base_power": 219,
+   "base_attack": 0,
+   "base_defense": 43,
+   "max_affix": 1,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_BOOTS_02",
+   "name": "铁靴",
+   "slot": "boots",
+   "class_tag": "warrior",
+   "price": 1600,
+   "base_power": 308,
+   "base_attack": 0,
+   "base_defense": 61,
+   "max_affix": 2,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_BOOTS_03",
+   "name": "战靴",
+   "slot": "boots",
+   "class_tag": "warrior",
+   "price": 2500,
+   "base_power": 396,
+   "base_attack": 0,
+   "base_defense": 79,
+   "max_affix": 3,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_RING_01",
+   "name": "铜戒",
+   "slot": "ring",
+   "class_tag": "warrior",
+   "price": 800,
+   "base_power": 205,
+   "base_attack": 51,
+   "base_defense": 0,
+   "max_affix": 1,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_RING_02",
+   "name": "钢戒",
+   "slot": "ring",
+   "class_tag": "warrior",
+   "price": 1600,
+   "base_power": 295,
+   "base_attack": 73,
+   "base_defense": 0,
+   "max_affix": 2,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_WARRIOR_RING_03",
+   "name": "力量指环",
+   "slot": "ring",
+   "class_tag": "warrior",
+   "price": 2400,
+   "base_power": 385,
+   "base_attack": 96,
+   "base_defense": 0,
+   "max_affix": 3,
+   "affix_pool": [
+    "str",
+    "atk",
+    "def",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_WEAPON_01",
+   "name": "学徒短杖",
+   "slot": "weapon",
+   "class_tag": "mage",
+   "price": 1000,
+   "base_power": 216,
+   "base_attack": 54,
+   "base_defense": 0,
+   "max_affix": 1,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_WEAPON_02",
+   "name": "秘银法杖",
+   "slot": "weapon",
+   "class_tag": "mage",
+   "price": 1600,
+   "base_power": 291,
+   "base_attack": 72,
+   "base_defense": 0,
+   "max_affix": 2,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_WEAPON_03",
+   "name": "星辉权杖",
+   "slot": "weapon",
+   "class_tag": "mage",
+   "price": 2600,
+   "base_power": 386,
+   "base_attack": 96,
+   "base_defense": 0,
+   "max_affix": 3,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_ARMOR_01",
+   "name": "学徒长袍",
+   "slot": "armor",
+   "class_tag": "mage",
+   "price": 800,
+   "base_power": 220,
+   "base_attack": 0,
+   "base_defense": 44,
+   "max_affix": 1,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_ARMOR_02",
+   "name": "秘银长袍",
+   "slot": "armor",
+   "class_tag": "mage",
+   "price": 1700,
+   "base_power": 300,
+   "base_attack": 0,
+   "base_defense": 60,
+   "max_affix": 2,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_ARMOR_03",
+   "name": "星纹法袍",
+   "slot": "armor",
+   "class_tag": "mage",
+   "price": 2600,
+   "base_power": 399,
+   "base_attack": 0,
+   "base_defense": 79,
+   "max_affix": 3,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_HELM_01",
+   "name": "布帽",
+   "slot": "helm",
+   "class_tag": "mage",
+   "price": 800,
+   "base_power": 206,
+   "base_attack": 0,
+   "base_defense": 41,
+   "max_affix": 1,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_HELM_02",
+   "name": "秘银头冠",
+   "slot": "helm",
+   "class_tag": "mage",
+   "price": 1700,
+   "base_power": 310,
+   "base_attack": 0,
+   "base_defense": 62,
+   "max_affix": 2,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_HELM_03",
+   "name": "星辉冠冕",
+   "slot": "helm",
+   "class_tag": "mage",
+   "price": 2500,
+   "base_power": 381,
+   "base_attack": 0,
+   "base_defense": 76,
+   "max_affix": 3,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_BOOTS_01",
+   "name": "布鞋",
+   "slot": "boots",
+   "class_tag": "mage",
+   "price": 800,
+   "base_power": 212,
+   "base_attack": 0,
+   "base_defense": 42,
+   "max_affix": 1,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_BOOTS_02",
+   "name": "秘银便鞋",
+   "slot": "boots",
+   "class_tag": "mage",
+   "price": 1700,
+   "base_power": 309,
+   "base_attack": 0,
+   "base_defense": 61,
+   "max_affix": 2,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_BOOTS_03",
+   "name": "星纹长靴",
+   "slot": "boots",
+   "class_tag": "mage",
+   "price": 2400,
+   "base_power": 399,
+   "base_attack": 0,
+   "base_defense": 79,
+   "max_affix": 3,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_RING_01",
+   "name": "木戒",
+   "slot": "ring",
+   "class_tag": "mage",
+   "price": 800,
+   "base_power": 205,
+   "base_attack": 51,
+   "base_defense": 0,
+   "max_affix": 1,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_RING_02",
+   "name": "秘银指环",
+   "slot": "ring",
+   "class_tag": "mage",
+   "price": 1700,
+   "base_power": 306,
+   "base_attack": 76,
+   "base_defense": 0,
+   "max_affix": 2,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_MAGE_RING_03",
+   "name": "星辉之戒",
+   "slot": "ring",
+   "class_tag": "mage",
+   "price": 2600,
+   "base_power": 383,
+   "base_attack": 95,
+   "base_defense": 0,
+   "max_affix": 3,
+   "affix_pool": [
+    "int",
+    "crit",
+    "haste",
+    "hp"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_WEAPON_01",
+   "name": "匕首",
+   "slot": "weapon",
+   "class_tag": "rogue",
+   "price": 1000,
+   "base_power": 208,
+   "base_attack": 52,
+   "base_defense": 0,
+   "max_affix": 1,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_WEAPON_02",
+   "name": "疾风匕首",
+   "slot": "weapon",
+   "class_tag": "rogue",
+   "price": 1700,
+   "base_power": 294,
+   "base_attack": 73,
+   "base_defense": 0,
+   "max_affix": 2,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_WEAPON_03",
+   "name": "影刃短刀",
+   "slot": "weapon",
+   "class_tag": "rogue",
+   "price": 2600,
+   "base_power": 391,
+   "base_attack": 97,
+   "base_defense": 0,
+   "max_affix": 3,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_ARMOR_01",
+   "name": "夜行衣",
+   "slot": "armor",
+   "class_tag": "rogue",
+   "price": 800,
+   "base_power": 220,
+   "base_attack": 0,
+   "base_defense": 44,
+   "max_affix": 1,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_ARMOR_02",
+   "name": "影纹皮甲",
+   "slot": "armor",
+   "class_tag": "rogue",
+   "price": 1600,
+   "base_power": 310,
+   "base_attack": 0,
+   "base_defense": 62,
+   "max_affix": 2,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_ARMOR_03",
+   "name": "轻灵胸衣",
+   "slot": "armor",
+   "class_tag": "rogue",
+   "price": 2500,
+   "base_power": 397,
+   "base_attack": 0,
+   "base_defense": 79,
+   "max_affix": 3,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_HELM_01",
+   "name": "布巾",
+   "slot": "helm",
+   "class_tag": "rogue",
+   "price": 900,
+   "base_power": 205,
+   "base_attack": 0,
+   "base_defense": 41,
+   "max_affix": 1,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_HELM_02",
+   "name": "面罩",
+   "slot": "helm",
+   "class_tag": "rogue",
+   "price": 1600,
+   "base_power": 310,
+   "base_attack": 0,
+   "base_defense": 62,
+   "max_affix": 2,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_HELM_03",
+   "name": "影纹头巾",
+   "slot": "helm",
+   "class_tag": "rogue",
+   "price": 2400,
+   "base_power": 385,
+   "base_attack": 0,
+   "base_defense": 77,
+   "max_affix": 3,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_BOOTS_01",
+   "name": "轻便鞋",
+   "slot": "boots",
+   "class_tag": "rogue",
+   "price": 900,
+   "base_power": 216,
+   "base_attack": 0,
+   "base_defense": 43,
+   "max_affix": 1,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_BOOTS_02",
+   "name": "影步靴",
+   "slot": "boots",
+   "class_tag": "rogue",
+   "price": 1800,
+   "base_power": 301,
+   "base_attack": 0,
+   "base_defense": 60,
+   "max_affix": 2,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_BOOTS_03",
+   "name": "疾风战靴",
+   "slot": "boots",
+   "class_tag": "rogue",
+   "price": 2600,
+   "base_power": 388,
+   "base_attack": 0,
+   "base_defense": 77,
+   "max_affix": 3,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_RING_01",
+   "name": "刺客铜戒",
+   "slot": "ring",
+   "class_tag": "rogue",
+   "price": 900,
+   "base_power": 220,
+   "base_attack": 55,
+   "base_defense": 0,
+   "max_affix": 1,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_RING_02",
+   "name": "银戒",
+   "slot": "ring",
+   "class_tag": "rogue",
+   "price": 1600,
+   "base_power": 302,
+   "base_attack": 75,
+   "base_defense": 0,
+   "max_affix": 2,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ROGUE_RING_03",
+   "name": "敏捷指环",
+   "slot": "ring",
+   "class_tag": "rogue",
+   "price": 2600,
+   "base_power": 389,
+   "base_attack": 97,
+   "base_defense": 0,
+   "max_affix": 3,
+   "affix_pool": [
+    "agi",
+    "crit",
+    "haste",
+    "atk"
+   ]
+  },
+  {
+   "template_id": "T_ANY_WEAPON_01",
+   "name": "试炼木剑",
+   "slot": "weapon",
+   "class_tag": "any",
+   "price": 800,
+   "base_power": 218,
+   "base_attack": 54,
+   "base_defense": 0,
+   "max_affix": 1,
+   "affix_pool": [
+    "hp",
+    "atk",
+    "def"
+   ]
+  },
+  {
+   "template_id": "T_ANY_ARMOR_01",
+   "name": "麻布衣",
+   "slot": "armor",
+   "class_tag": "any",
+   "price": 800,
+   "base_power": 220,
+   "base_attack": 0,
+   "base_defense": 44,
+   "max_affix": 1,
+   "affix_pool": [
+    "hp",
+    "atk",
+    "def"
+   ]
+  },
+  {
+   "template_id": "T_ANY_HELM_01",
+   "name": "草帽",
+   "slot": "helm",
+   "class_tag": "any",
+   "price": 1000,
+   "base_power": 211,
+   "base_attack": 0,
+   "base_defense": 42,
+   "max_affix": 1,
+   "affix_pool": [
+    "hp",
+    "atk",
+    "def"
+   ]
+  },
+  {
+   "template_id": "T_ANY_BOOTS_01",
+   "name": "草鞋",
+   "slot": "boots",
+   "class_tag": "any",
+   "price": 900,
+   "base_power": 219,
+   "base_attack": 0,
+   "base_defense": 43,
+   "max_affix": 1,
+   "affix_pool": [
+    "hp",
+    "atk",
+    "def"
+   ]
+  },
+  {
+   "template_id": "T_ANY_RING_01",
+   "name": "素圈戒",
+   "slot": "ring",
+   "class_tag": "any",
+   "price": 1000,
+   "base_power": 208,
+   "base_attack": 52,
+   "base_defense": 0,
+   "max_affix": 1,
+   "affix_pool": [
+    "hp",
+    "atk",
+    "def"
+   ]
+  }
+ ],
+ "characters": [
+  {
+   "player_id": 1001,
+   "name": "影歌",
+   "class": "mage",
+   "level": 47,
+   "gold": 12800,
+   "stats": {
+    "attack": 590,
+    "defense": 584,
+    "power": 7308
+   },
+   "inventory": [
+    {
+     "instance_id": "it_45625",
+     "template_id": "T_MAGE_WEAPON_02",
+     "enhance": 0,
+     "durability": 80,
+     "slot": "weapon",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 278
+      },
+      {
+       "key": "int",
+       "value": 21
+      }
+     ]
+    },
+    {
+     "instance_id": "it_45320",
+     "template_id": "T_MAGE_BOOTS_02",
+     "enhance": 3,
+     "durability": 81,
+     "slot": "boots",
+     "affixes": [
+      {
+       "key": "int",
+       "value": 26
+      },
+      {
+       "key": "haste",
+       "value": 0.08
+      }
+     ]
+    },
+    {
+     "instance_id": "it_33057",
+     "template_id": "T_MAGE_ARMOR_01",
+     "enhance": 7,
+     "durability": 17,
+     "slot": "armor",
+     "affixes": [
+      {
+       "key": "crit",
+       "value": 0.07
+      }
+     ]
+    },
+    {
+     "instance_id": "it_93021",
+     "template_id": "T_ANY_RING_01",
+     "enhance": 7,
+     "durability": 74,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "def",
+       "value": 39
+      }
+     ]
+    },
+    {
+     "instance_id": "it_94381",
+     "template_id": "T_MAGE_RING_02",
+     "enhance": 4,
+     "durability": 22,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 103
+      }
+     ]
+    },
+    {
+     "instance_id": "it_70251",
+     "template_id": "T_MAGE_WEAPON_02",
+     "enhance": 6,
+     "durability": 87,
+     "slot": "weapon",
+     "affixes": [
+      {
+       "key": "haste",
+       "value": 0.07
+      },
+      {
+       "key": "hp",
+       "value": 215
+      }
+     ]
+    },
+    {
+     "instance_id": "it_10116",
+     "template_id": "T_MAGE_BOOTS_02",
+     "enhance": 6,
+     "durability": 81,
+     "slot": "boots",
+     "affixes": [
+      {
+       "key": "crit",
+       "value": 0.06
+      }
+     ]
+    },
+    {
+     "instance_id": "it_28546",
+     "template_id": "T_ANY_ARMOR_01",
+     "enhance": 7,
+     "durability": 32,
+     "slot": "armor",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 245
+      }
+     ]
+    },
+    {
+     "instance_id": "it_54860",
+     "template_id": "T_MAGE_BOOTS_01",
+     "enhance": 6,
+     "durability": 97,
+     "slot": "boots",
+     "affixes": [
+      {
+       "key": "crit",
+       "value": 0.09
+      }
+     ]
+    },
+    {
+     "instance_id": "it_72534",
+     "template_id": "T_MAGE_HELM_02",
+     "enhance": 2,
+     "durability": 58,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 219
+      }
+     ]
+    },
+    {
+     "instance_id": "it_44913",
+     "template_id": "T_MAGE_RING_03",
+     "enhance": 8,
+     "durability": 77,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "crit",
+       "value": 0.09
+      },
+      {
+       "key": "haste",
+       "value": 0.02
+      },
+      {
+       "key": "hp",
+       "value": 181
+      }
+     ]
+    },
+    {
+     "instance_id": "it_69364",
+     "template_id": "T_MAGE_HELM_01",
+     "enhance": 9,
+     "durability": 14,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "int",
+       "value": 18
+      }
+     ]
+    }
+   ],
+   "version": 12,
+   "updated_at": "2026-12-14T09:00:00+08:00"
+  },
+  {
+   "player_id": 1002,
+   "name": "阿-木",
+   "class": "warrior",
+   "level": 16,
+   "gold": 2659,
+   "stats": {
+    "attack": 0,
+    "defense": 86,
+    "power": 575
+   },
+   "inventory": [
+    {
+     "instance_id": "it_94089",
+     "template_id": "T_WARRIOR_HELM_01",
+     "enhance": 8,
+     "durability": 4,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "atk",
+       "value": 18
+      }
+     ]
+    }
+   ],
+   "version": 1,
+   "updated_at": "2026-12-14T09:00:00+08:00"
+  },
+  {
+   "player_id": 1003,
+   "name": "小七",
+   "class": "warrior",
+   "level": 16,
+   "gold": 5934,
+   "stats": {
+    "attack": 299,
+    "defense": 383,
+    "power": 4823
+   },
+   "inventory": [
+    {
+     "instance_id": "it_63834",
+     "template_id": "T_WARRIOR_ARMOR_03",
+     "enhance": 7,
+     "durability": 25,
+     "slot": "armor",
+     "affixes": [
+      {
+       "key": "atk",
+       "value": 25
+      }
+     ]
+    },
+    {
+     "instance_id": "it_19015",
+     "template_id": "T_WARRIOR_RING_03",
+     "enhance": 6,
+     "durability": 43,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 283
+      },
+      {
+       "key": "atk",
+       "value": 39
+      },
+      {
+       "key": "str",
+       "value": 37
+      }
+     ]
+    },
+    {
+     "instance_id": "it_99552",
+     "template_id": "T_WARRIOR_BOOTS_02",
+     "enhance": 4,
+     "durability": 41,
+     "slot": "boots",
+     "affixes": [
+      {
+       "key": "def",
+       "value": 37
+      },
+      {
+       "key": "atk",
+       "value": 14
+      }
+     ]
+    },
+    {
+     "instance_id": "it_86142",
+     "template_id": "T_WARRIOR_RING_02",
+     "enhance": 7,
+     "durability": 69,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 22
+      }
+     ]
+    },
+    {
+     "instance_id": "it_71941",
+     "template_id": "T_WARRIOR_HELM_01",
+     "enhance": 8,
+     "durability": 58,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 162
+      }
+     ]
+    },
+    {
+     "instance_id": "it_75865",
+     "template_id": "T_ANY_HELM_01",
+     "enhance": 4,
+     "durability": 17,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "def",
+       "value": 24
+      }
+     ]
+    }
+   ],
+   "version": 1,
+   "updated_at": "2026-12-14T09:00:00+08:00"
+  },
+  {
+   "player_id": 1007,
+   "name": "冰痕",
+   "class": "warrior",
+   "level": 25,
+   "gold": 19515,
+   "stats": {
+    "attack": 1454,
+    "defense": 1268,
+    "power": 16999
+   },
+   "inventory": [
+    {
+     "instance_id": "it_39766",
+     "template_id": "T_ANY_WEAPON_01",
+     "enhance": 6,
+     "durability": 3,
+     "slot": "weapon",
+     "affixes": [
+      {
+       "key": "atk",
+       "value": 16
+      }
+     ]
+    },
+    {
+     "instance_id": "it_32566",
+     "template_id": "T_WARRIOR_WEAPON_03",
+     "enhance": 6,
+     "durability": 42,
+     "slot": "weapon",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 289
+      },
+      {
+       "key": "str",
+       "value": 18
+      }
+     ]
+    },
+    {
+     "instance_id": "it_49832",
+     "template_id": "T_WARRIOR_RING_03",
+     "enhance": 1,
+     "durability": 78,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 295
+      }
+     ]
+    },
+    {
+     "instance_id": "it_77781",
+     "template_id": "T_WARRIOR_BOOTS_03",
+     "enhance": 7,
+     "durability": 73,
+     "slot": "boots",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 15
+      }
+     ]
+    },
+    {
+     "instance_id": "it_43544",
+     "template_id": "T_ANY_ARMOR_01",
+     "enhance": 1,
+     "durability": 74,
+     "slot": "armor",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 124
+      }
+     ]
+    },
+    {
+     "instance_id": "it_27433",
+     "template_id": "T_WARRIOR_HELM_02",
+     "enhance": 4,
+     "durability": 89,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 213
+      }
+     ]
+    },
+    {
+     "instance_id": "it_10015",
+     "template_id": "T_WARRIOR_WEAPON_03",
+     "enhance": 7,
+     "durability": 27,
+     "slot": "weapon",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 9
+      }
+     ]
+    },
+    {
+     "instance_id": "it_92561",
+     "template_id": "T_WARRIOR_RING_02",
+     "enhance": 8,
+     "durability": 23,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 35
+      }
+     ]
+    },
+    {
+     "instance_id": "it_93670",
+     "template_id": "T_WARRIOR_WEAPON_03",
+     "enhance": 9,
+     "durability": 66,
+     "slot": "weapon",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 143
+      },
+      {
+       "key": "def",
+       "value": 19
+      }
+     ]
+    },
+    {
+     "instance_id": "it_92141",
+     "template_id": "T_WARRIOR_ARMOR_01",
+     "enhance": 8,
+     "durability": 69,
+     "slot": "armor",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 32
+      }
+     ]
+    },
+    {
+     "instance_id": "it_58702",
+     "template_id": "T_WARRIOR_BOOTS_01",
+     "enhance": 8,
+     "durability": 15,
+     "slot": "boots",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 22
+      }
+     ]
+    },
+    {
+     "instance_id": "it_79475",
+     "template_id": "T_WARRIOR_HELM_01",
+     "enhance": 0,
+     "durability": 61,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "def",
+       "value": 35
+      }
+     ]
+    },
+    {
+     "instance_id": "it_57791",
+     "template_id": "T_WARRIOR_ARMOR_03",
+     "enhance": 8,
+     "durability": 63,
+     "slot": "armor",
+     "affixes": [
+      {
+       "key": "def",
+       "value": 13
+      }
+     ]
+    },
+    {
+     "instance_id": "it_60176",
+     "template_id": "T_WARRIOR_HELM_03",
+     "enhance": 8,
+     "durability": 52,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 23
+      },
+      {
+       "key": "atk",
+       "value": 32
+      },
+      {
+       "key": "def",
+       "value": 8
+      }
+     ]
+    },
+    {
+     "instance_id": "it_29580",
+     "template_id": "T_ANY_WEAPON_01",
+     "enhance": 4,
+     "durability": 79,
+     "slot": "weapon",
+     "affixes": [
+      {
+       "key": "def",
+       "value": 24
+      }
+     ]
+    },
+    {
+     "instance_id": "it_57602",
+     "template_id": "T_WARRIOR_HELM_03",
+     "enhance": 5,
+     "durability": 82,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "def",
+       "value": 39
+      },
+      {
+       "key": "str",
+       "value": 18
+      }
+     ]
+    },
+    {
+     "instance_id": "it_14794",
+     "template_id": "T_ANY_RING_01",
+     "enhance": 9,
+     "durability": 19,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 204
+      }
+     ]
+    },
+    {
+     "instance_id": "it_59219",
+     "template_id": "T_WARRIOR_ARMOR_01",
+     "enhance": 2,
+     "durability": 28,
+     "slot": "armor",
+     "affixes": [
+      {
+       "key": "hp",
+       "value": 166
+      }
+     ]
+    },
+    {
+     "instance_id": "it_41572",
+     "template_id": "T_WARRIOR_RING_02",
+     "enhance": 7,
+     "durability": 69,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 19
+      },
+      {
+       "key": "atk",
+       "value": 31
+      }
+     ]
+    },
+    {
+     "instance_id": "it_55612",
+     "template_id": "T_WARRIOR_RING_02",
+     "enhance": 6,
+     "durability": 50,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "str",
+       "value": 9
+      }
+     ]
+    },
+    {
+     "instance_id": "it_18930",
+     "template_id": "T_WARRIOR_ARMOR_03",
+     "enhance": 3,
+     "durability": 28,
+     "slot": "armor",
+     "affixes": [
+      {
+       "key": "atk",
+       "value": 30
+      },
+      {
+       "key": "str",
+       "value": 8
+      },
+      {
+       "key": "def",
+       "value": 13
+      }
+     ]
+    },
+    {
+     "instance_id": "it_27841",
+     "template_id": "T_WARRIOR_BOOTS_02",
+     "enhance": 8,
+     "durability": 24,
+     "slot": "boots",
+     "affixes": []
+    },
+    {
+     "instance_id": "it_83380",
+     "template_id": "T_WARRIOR_RING_02",
+     "enhance": 6,
+     "durability": 35,
+     "slot": "ring",
+     "affixes": [
+      {
+       "key": "atk",
+       "value": 20
+      },
+      {
+       "key": "str",
+       "value": 11
+      }
+     ]
+    },
+    {
+     "instance_id": "it_66134",
+     "template_id": "T_WARRIOR_HELM_03",
+     "enhance": 0,
+     "durability": 74,
+     "slot": "helm",
+     "affixes": [
+      {
+       "key": "atk",
+       "value": 34
+      },
+      {
+       "key": "def",
+       "value": 29
+      }
+     ]
+    }
+   ],
+   "version": 10,
+   "updated_at": "2026-12-14T09:00:00+08:00"
+  }
+ ],
+ "logs": {
+  "影歌": [
+   {
+    "ts": "2026-12-14T02:33:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-13T20:58:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-13T17:50:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-12T18:57:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 446 金币"
+   },
+   {
+    "ts": "2026-12-12T08:45:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-12T06:07:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 365 金币"
+   },
+   {
+    "ts": "2026-12-10T13:37:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-10T12:20:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-10T09:53:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-09T00:06:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 405 金币"
+   },
+   {
+    "ts": "2026-12-08T20:08:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 59 金币"
+   },
+   {
+    "ts": "2026-12-08T16:03:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-08T11:36:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-07T09:27:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-07T01:47:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-06T18:07:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-06T12:37:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 66 金币"
+   },
+   {
+    "ts": "2026-12-05T23:57:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-05T21:06:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-05T16:11:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-05T11:31:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-05T10:37:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-04T01:04:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-03T18:37:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-03T08:56:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-03T00:25:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-02T07:57:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-02T03:06:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-02T01:16:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-02T01:08:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-02T00:53:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 164 金币"
+   },
+   {
+    "ts": "2026-12-02T00:39:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 356 金币"
+   },
+   {
+    "ts": "2026-12-01T16:18:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 242 金币"
+   },
+   {
+    "ts": "2026-12-01T15:09:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-01T00:03:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-30T11:10:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-29T02:12:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 231 金币"
+   },
+   {
+    "ts": "2026-11-28T08:18:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 365 金币"
+   },
+   {
+    "ts": "2026-11-27T19:36:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-27T12:14:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-26T07:59:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-26T05:18:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 225 金币"
+   },
+   {
+    "ts": "2026-11-25T21:59:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-25T13:30:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-25T13:27:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-24T11:21:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-24T10:13:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-24T05:12:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-24T03:56:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 75 金币"
+   },
+   {
+    "ts": "2026-11-23T23:29:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-23T19:06:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-23T10:27:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-23T04:51:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-22T23:46:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-22T23:40:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 326 金币"
+   },
+   {
+    "ts": "2026-11-22T10:42:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-22T06:32:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-22T01:58:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-21T02:59:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 26 金币"
+   },
+   {
+    "ts": "2026-11-19T17:45:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 480 金币"
+   },
+   {
+    "ts": "2026-11-19T17:21:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-19T08:51:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-19T08:43:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-19T03:22:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-18T00:22:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-17T20:55:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 243 金币"
+   },
+   {
+    "ts": "2026-11-17T07:39:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-17T07:25:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-16T19:01:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-16T09:16:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-15T10:51:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-14T12:50:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-14T09:24:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   }
+  ],
+  "阿-木": [
+   {
+    "ts": "2026-12-13T18:11:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-12T20:13:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 191 金币"
+   },
+   {
+    "ts": "2026-12-12T03:28:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-11T16:09:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-11T14:39:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 71 金币"
+   },
+   {
+    "ts": "2026-12-11T10:57:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 143 金币"
+   },
+   {
+    "ts": "2026-12-11T00:48:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-10T15:03:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-09T19:34:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 400 金币"
+   },
+   {
+    "ts": "2026-12-09T04:44:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-08T14:18:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 180 金币"
+   },
+   {
+    "ts": "2026-12-08T11:21:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-08T05:00:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-07T03:25:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 52 金币"
+   },
+   {
+    "ts": "2026-12-06T19:19:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-06T10:31:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-04T16:23:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 21 金币"
+   },
+   {
+    "ts": "2026-12-03T19:47:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-02T21:30:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-02T06:09:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-02T05:26:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-02T04:50:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-02T00:09:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 407 金币"
+   },
+   {
+    "ts": "2026-12-01T23:58:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-01T17:38:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-01T09:29:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-30T06:45:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-30T04:39:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-29T23:33:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-29T14:03:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-29T06:41:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-28T18:23:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-28T07:29:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 466 金币"
+   },
+   {
+    "ts": "2026-11-27T18:43:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-27T10:20:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-27T09:25:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-26T11:59:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-26T07:27:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-26T06:20:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-24T09:29:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-23T19:34:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-22T21:14:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-22T13:37:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-22T06:47:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-21T14:57:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-21T13:00:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-21T08:13:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-20T09:52:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-19T22:37:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 66 金币"
+   },
+   {
+    "ts": "2026-11-19T21:48:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-18T16:18:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-18T10:54:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-16T12:49:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-16T10:40:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-16T06:51:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-16T00:15:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-15T22:43:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-15T16:27:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-15T11:39:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-15T11:36:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-15T11:00:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 458 金币"
+   },
+   {
+    "ts": "2026-11-14T22:17:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-14T18:26:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-14T16:54:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-14T13:56:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 384 金币"
+   },
+   {
+    "ts": "2026-11-14T13:23:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-14T10:02:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   }
+  ],
+  "小七": [
+   {
+    "ts": "2026-12-14T04:25:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-13T18:09:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-13T13:53:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-13T05:44:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-13T03:49:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-13T01:23:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-12T11:40:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 171 金币"
+   },
+   {
+    "ts": "2026-12-12T01:58:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 237 金币"
+   },
+   {
+    "ts": "2026-12-11T09:46:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-10T22:53:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-10T07:13:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 413 金币"
+   },
+   {
+    "ts": "2026-12-08T21:52:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-08T17:08:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-08T07:48:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 397 金币"
+   },
+   {
+    "ts": "2026-12-07T14:38:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-07T04:43:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-06T00:18:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-05T22:30:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-04T20:54:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-04T18:41:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-04T12:05:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-03T23:48:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-03T01:44:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-02T18:16:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-02T17:43:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-01T18:22:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-01T11:54:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 478 金币"
+   },
+   {
+    "ts": "2026-12-01T07:22:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 243 金币"
+   },
+   {
+    "ts": "2026-11-30T22:45:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 319 金币"
+   },
+   {
+    "ts": "2026-11-30T20:51:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-30T11:25:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-30T04:33:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-29T21:23:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-29T19:01:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-29T12:03:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 396 金币"
+   },
+   {
+    "ts": "2026-11-28T20:12:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-28T08:04:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 216 金币"
+   },
+   {
+    "ts": "2026-11-26T22:50:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-26T14:22:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-26T11:08:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-26T08:27:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-26T07:05:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-25T23:01:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-25T10:24:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-25T09:51:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-25T00:14:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-24T19:43:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-24T16:05:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-23T20:54:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-23T07:33:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-22T02:11:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 476 金币"
+   },
+   {
+    "ts": "2026-11-22T00:25:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 45 金币"
+   },
+   {
+    "ts": "2026-11-17T23:41:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-17T08:34:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-17T04:24:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-16T09:12:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 474 金币"
+   },
+   {
+    "ts": "2026-11-16T00:25:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-14T22:11:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-14T15:07:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-14T14:48:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-14T10:12:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 214 金币"
+   }
+  ],
+  "冰痕": [
+   {
+    "ts": "2026-12-14T08:27:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-14T04:08:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-14T03:11:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-14T00:17:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-12T10:50:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-12T08:36:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-11T10:41:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-11T04:31:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-10T01:01:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 74 金币"
+   },
+   {
+    "ts": "2026-12-10T00:56:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-09T07:41:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-08T23:49:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 449 金币"
+   },
+   {
+    "ts": "2026-12-08T17:34:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-08T15:14:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 366 金币"
+   },
+   {
+    "ts": "2026-12-08T13:59:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-08T08:51:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 449 金币"
+   },
+   {
+    "ts": "2026-12-07T04:18:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-05T10:12:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 34 金币"
+   },
+   {
+    "ts": "2026-12-05T09:48:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-05T08:58:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 500 金币"
+   },
+   {
+    "ts": "2026-12-05T03:49:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-04T17:39:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-04T17:19:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-04T16:12:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 341 金币"
+   },
+   {
+    "ts": "2026-12-04T16:02:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-04T11:38:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-04T09:21:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-03T19:06:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 63 金币"
+   },
+   {
+    "ts": "2026-12-03T12:16:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 330 金币"
+   },
+   {
+    "ts": "2026-12-03T05:15:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 212 金币"
+   },
+   {
+    "ts": "2026-12-03T02:38:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 26 金币"
+   },
+   {
+    "ts": "2026-12-02T15:00:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 116 金币"
+   },
+   {
+    "ts": "2026-12-02T05:40:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-12-01T21:09:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-12-01T16:28:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-12-01T02:42:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-30T22:10:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-29T11:31:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-29T10:24:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-29T00:45:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 131 金币"
+   },
+   {
+    "ts": "2026-11-29T00:25:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 206 金币"
+   },
+   {
+    "ts": "2026-11-28T05:21:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-28T03:51:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 214 金币"
+   },
+   {
+    "ts": "2026-11-27T16:38:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-27T01:42:00+08:00",
+    "action": "enhance",
+    "detail": "铁剑 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-26T09:49:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-25T23:29:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-25T03:39:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-24T22:14:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-24T07:35:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-24T05:47:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-23T22:46:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-23T14:29:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 450 金币"
+   },
+   {
+    "ts": "2026-11-23T05:39:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-23T04:34:00+08:00",
+    "action": "battle",
+    "detail": "击杀 石像鬼，获得 294 金币"
+   },
+   {
+    "ts": "2026-11-21T06:49:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 380 金币"
+   },
+   {
+    "ts": "2026-11-21T04:35:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-20T13:17:00+08:00",
+    "action": "battle",
+    "detail": "击杀 哥布林，获得 453 金币"
+   },
+   {
+    "ts": "2026-11-20T10:11:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-19T21:53:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-19T20:45:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 138 金币"
+   },
+   {
+    "ts": "2026-11-17T21:08:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-17T17:39:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-17T08:57:00+08:00",
+    "action": "battle",
+    "detail": "击杀 暗影狼，获得 363 金币"
+   },
+   {
+    "ts": "2026-11-16T21:42:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-16T07:38:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-16T05:37:00+08:00",
+    "action": "enhance",
+    "detail": "疾风匕首 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-16T02:07:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-15T16:53:00+08:00",
+    "action": "settle",
+    "detail": "副本结算获得 1 件装备"
+   },
+   {
+    "ts": "2026-11-15T08:31:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-15T07:55:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   },
+   {
+    "ts": "2026-11-15T02:52:00+08:00",
+    "action": "equip",
+    "detail": "更换武器"
+   },
+   {
+    "ts": "2026-11-15T02:33:00+08:00",
+    "action": "enhance",
+    "detail": "秘银法杖 耐久 87 → 86"
+   }
+  ]
+ },
+ "class_stats": [
+  {
+   "class": "warrior",
+   "player_count": 170,
+   "avg_power": 7150.5,
+   "max_power": 18230
+  },
+  {
+   "class": "mage",
+   "player_count": 168,
+   "avg_power": 6772.6,
+   "max_power": 15580
+  },
+  {
+   "class": "rogue",
+   "player_count": 162,
+   "avg_power": 7377.6,
+   "max_power": 17226
+  }
+ ]
+}
