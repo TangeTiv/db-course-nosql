@@ -1,14 +1,14 @@
 == 改之前 ==
-  影歌  gold=12800  power=7308  inventory=12  version=13
+  影歌  gold=12800  power=7308  inventory=12  version=12
   模板 T_MAGE_WEAPON_03 星辉权杖  price=2600  base_power=386  class_tag=mage
 
-== 一条 find_one_and_update({name, version:13}, ...) 的结果 ==
-  HTTP 200  {"ok": true, "data": {"gold": 10200, "power": 7979, "inventory_count": 13, "version": 14}}
+== 一条 find_one_and_update({name, version:12}, ...) 的结果 ==
+  HTTP 200  {"ok": true, "data": {"gold": 10200, "power": 7694, "inventory_count": 13, "version": 13}}
 
 == 改之后 ==
-  影歌  gold=10200  power=7979  inventory=13  version=14
-  新装备: it_93374  模板=T_MAGE_WEAPON_03  enhance=0 durability=100 词条=[('int', 25), ('crit', 0.09)]
-  金币 12800 -> 10200（-2600）  战力 +671  条数 12 -> 13  version +1
+  影歌  gold=10200  power=7694  inventory=13  version=13
+  新装备: it_56712  模板=T_MAGE_WEAPON_03  enhance=0 durability=100 词条=[]
+  金币 12800 -> 10200（-2600）  战力 +386  条数 12 -> 13  version +1
 
 关系库等价：BEGIN;  UPDATE char SET gold=gold-价格 WHERE id=? AND version=?;
              INSERT INTO inventory_item ...; UPDATE char_stats SET power=...; COMMIT;
