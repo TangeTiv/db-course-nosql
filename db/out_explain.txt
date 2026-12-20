@@ -1,0 +1,27 @@
+== ENV ==
+version "8.0.40"
+counts {"characters": 500, "item_templates": 50, "battle_logs": 26311}
+dbStats {"dataSize": 4044168.0, "storageSize": 2605056.0, "indexSize": 2777088.0}
+char_idx {"_id_": {"v": 2, "key": [["_id", 1]]}, "u_name": {"v": 2, "key": [["name", 1]], "unique": true}, "ix_inv_instance": {"v": 2, "key": [["inventory.instance_id", 1]]}, "ix_inv_affix_key": {"v": 2, "key": [["inventory.affixes.key", 1]]}}
+logs_idx ["_id_", "ttl_ts_30d", "ix_player_ts"]
+time 2026-12-20T16:11:40+08:00
+
+== F1 find name ==
+F1 before {"stages": "COLLSCAN", "nReturned": 1, "totalKeysExamined": 0, "totalDocsExamined": 500, "executionTimeMillis": 0}
+F1 after  {"stages": "EXPRESS_IXSCAN", "nReturned": 1, "totalKeysExamined": 1, "totalDocsExamined": 1, "executionTimeMillis": 0}
+
+== F2 inventory.instance_id ==
+F2 before {"stages": "COLLSCAN", "nReturned": 1, "totalKeysExamined": 0, "totalDocsExamined": 500, "executionTimeMillis": 0}
+F2 after  {"stages": "FETCH -> IXSCAN", "nReturned": 1, "totalKeysExamined": 1, "totalDocsExamined": 1, "executionTimeMillis": 0}
+
+== F4 inventory.affixes.key ==
+F4 before {"stages": "COLLSCAN", "nReturned": 306, "totalKeysExamined": 0, "totalDocsExamined": 500, "executionTimeMillis": 1}
+F4 after  {"stages": "FETCH -> IXSCAN", "nReturned": 306, "totalKeysExamined": 306, "totalDocsExamined": 306, "executionTimeMillis": 0}
+F4 hit_docs(crit)= 306  has_affix_docs= 500  zero_affix_items= 298
+
+== F3 aggregate ==
+F3 matched_chars= 500  unwound_items= 5817
+F3 pipeline_wall_ms= 177.2  (含网络往返，随即聚合在服务端 timed)
+F3 out [{"player_count": 168, "class": "mage", "avg_power": 6772.7, "max_power": 15581}, {"player_count": 162, "class": "rogue", "avg_power": 7377.6, "max_power": 17225}, {"player_count": 170, "class": "warrior", "avg_power": 7150.5, "max_power": 18231}]
+F3 explain top {"stages": [], "nReturned": null, "totalDocsExamined": null, "totalKeysExamined": null, "executionTimeMillis": null}
+F3 explain $cursor {"nReturned": null, "totalDocsExamined": null, "totalKeysExamined": null, "executionTimeMillis": null}
