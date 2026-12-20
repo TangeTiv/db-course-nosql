@@ -4,7 +4,8 @@
 结算核心逻辑（供 F5_settle.py / F6_optimistic.py 共用）。
 口径与 docs/数据模型.md §3、docs/接口契约.md v1.1 完全一致：
   price       = item_templates.price
-  新装备      = enhance 0、durability 100、随机 0..max_affix 条词条（从 affix_pool 抽）
+  新装备      = enhance 0、durability 100、affixes = []（裸装 0 词条；2026-12-20 口径 —
+                让 MOCK / 真库接口 / 契约示例 7694 三处一致，词条多态由已有数据体现）
   item_power  = round(base_power * (1 + 0.12 * enhance)) + Σ(value * AFFIX_WEIGHT[key])
   stats.power = 原 power + 新装备 item_power
   所有写操作成功 version + 1
@@ -72,7 +73,7 @@ def settle(db, name, template_id, version, rng=None):
     if doc["gold"] < tpl["price"]:
         return err("GOLD_NOT_ENOUGH", "金币不足：需要 %d，当前 %d" % (tpl["price"], doc["gold"]), 409)
 
-    affixes = roll_affixes(rng, tpl)
+    affixes = []  # 2026-12-20 口径：结算产出裸装（0 词条），与 MOCK / api_query 一致
     new_item = {"instance_id": _new_iid(db, rng), "template_id": template_id,
                 "enhance": 0, "durability": 100, "slot": tpl["slot"], "affixes": affixes}
     add = item_power(tpl, 0, affixes)

@@ -263,14 +263,19 @@ def _new_instance_id(db, rng):
 
 
 def _make_instance(db, tpl, rng):
-    """按模板生成一件新装备实例：enhance 0、durability 100、随机 0..max_affix 条词条。"""
+    """按模板生成一件新装备实例：enhance 0、durability 100、affixes = []（裸装，不带词条）。
+
+    口径定稿（2026-12-20，D-1）：结算产出的新装备**不滚词条**，这样 MOCK（丙）、
+    真库（本文件）、契约 v1.1 示例（7308 + 386 = 7694）三处逐位一致、演示数字可复现。
+    词条多态（0–3 条不定）由已有 5817 件装备数据体现（F4），不靠每次结算随机。
+    """
     return {
         "instance_id": _new_instance_id(db, rng),
         "template_id": tpl["template_id"],
         "enhance": 0,
         "durability": 100,
         "slot": tpl.get("slot", "misc"),
-        "affixes": _roll_affixes(rng, tpl),
+        "affixes": [],
     }
 
 
