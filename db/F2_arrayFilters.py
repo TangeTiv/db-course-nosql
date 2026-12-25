@@ -9,14 +9,15 @@ F2 · 数组元素定位更新（M1 · 头号卖点）
     python3 db/F2_arrayFilters.py --name 影歌 --instance it_70251 --delta -1
 """
 import argparse
+import os
 
 from pymongo import MongoClient
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--uri", default="mongodb://127.0.0.1:27017")
-    ap.add_argument("--db", default="game")
+    ap.add_argument("--uri", default=os.environ.get("MONGO_URI", "mongodb://127.0.0.1:27017"))
+    ap.add_argument("--db", default=os.environ.get("MONGO_DB", "game"))
     ap.add_argument("--name", default="影歌")
     ap.add_argument("--instance", default="it_70251")
     ap.add_argument("--delta", type=int, default=-1)

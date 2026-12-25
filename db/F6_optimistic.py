@@ -10,6 +10,7 @@ F6 · 唯一索引 + version 乐观锁：两个「窗口」用同一个 version 
 """
 import argparse
 import json
+import os
 import random
 import threading
 
@@ -17,8 +18,8 @@ from pymongo import MongoClient
 
 import settle_core
 
-URI = "mongodb://127.0.0.1:27017"
-DBNAME = "game"
+URI = os.environ.get("MONGO_URI", "mongodb://127.0.0.1:27017")
+DBNAME = os.environ.get("MONGO_DB", "game")
 
 
 def worker(name, template, version, seed, barrier, out, idx, uri, dbname):

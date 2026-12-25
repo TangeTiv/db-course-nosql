@@ -33,8 +33,8 @@ def load_jsonl(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--uri", default="mongodb://127.0.0.1:27017")
-    ap.add_argument("--db", default="game")
+    ap.add_argument("--uri", default=os.environ.get("MONGO_URI", "mongodb://127.0.0.1:27017"))
+    ap.add_argument("--db", default=os.environ.get("MONGO_DB", "game"))
     ap.add_argument("--drop", action="store_true")
     ap.add_argument("--data-dir", default=os.path.dirname(os.path.abspath(__file__)))
     a = ap.parse_args()

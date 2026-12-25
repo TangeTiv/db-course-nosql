@@ -13,6 +13,7 @@
 用法：python3 db/indexes.py [--uri mongodb://127.0.0.1:27017] [--db game]
 """
 import argparse
+import os
 
 from pymongo import ASCENDING, DESCENDING, MongoClient
 
@@ -37,8 +38,8 @@ def dump_indexes(db, tag):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--uri", default="mongodb://127.0.0.1:27017")
-    ap.add_argument("--db", default="game")
+    ap.add_argument("--uri", default=os.environ.get("MONGO_URI", "mongodb://127.0.0.1:27017"))
+    ap.add_argument("--db", default=os.environ.get("MONGO_DB", "game"))
     a = ap.parse_args()
 
     cli = MongoClient(a.uri, serverSelectionTimeoutMS=5000)

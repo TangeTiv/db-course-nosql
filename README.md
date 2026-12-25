@@ -6,6 +6,21 @@
 > 装备定义来自共享的**模板库**，另有**副本结算**与**战斗日志**。
 > 核心论证：装备面板是"整体读、整体写"的聚合根，这正是文档模型的形状。
 
+## 快速开始（Docker，组员本机不用虚拟机）
+
+需要 Docker Desktop（或 Docker Engine + compose）。**不装 Python / MongoDB / 虚拟机**：
+
+```bash
+docker compose up -d --build      # 首次约 1–3 分钟：拉 mongo:8.0 + 构建镜像 + 自动导入 500/50/50000 数据 + 建 5 个索引
+```
+
+浏览器打开 **http://127.0.0.1:8080**（顶部绿色「实时数据 · MongoDB」即 live 模式）。
+自检：`python tests/test_e2e.py`（或没 Python 时 `docker compose exec app python3 tests/test_e2e.py`）→ 期望 `48 项，通过 48，失败 0`。
+**测完要复位**：`docker compose exec app python3 data/load_pymongo.py --drop && docker compose exec app python3 db/indexes.py`。
+
+完整的部署、测试、复位、排查见 **`deploy/Docker说明.md`**。
+正式答辩仍用 VM 那套（`192.168.174.130`，客户端与服务端独立 IP），代码/端口/契约 v1.1 完全一致。
+
 ## 三个人与各自的地盘
 
 | 人 | 账号 | 模块 | 目录 |
@@ -22,7 +37,8 @@
 ```
 docs/    接口契约.md（第 1 天定死，改动三人当面）  数据模型.md
 data/    gen_chars.py（数据生成，产出物不进库）
-db/      F1..F6 特色操作脚本   indexes.js   关系库对照.md
+db/      F1..F6 特色操作脚本   indexes.py   settle_core.py   关系库对照.md
+deploy/  Docker说明.md · 客户端说明.md · Docker 启动引导 bootstrap.py
 query/   explain_report.md（建索引前后 executionStats 对照）
 server/  api_query.py（M2 写的查询接口层）
 web/     server.py index.html app.js style.css（M3 写的 B/S 客户端）

@@ -10,6 +10,7 @@ F5 · 单文档原子结算：扣金币 + 推入新装备 + 重算 stats + versi
 """
 import argparse
 import json
+import os
 import random
 
 from pymongo import MongoClient
@@ -19,8 +20,8 @@ import settle_core
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--uri", default="mongodb://127.0.0.1:27017")
-    ap.add_argument("--db", default="game")
+    ap.add_argument("--uri", default=os.environ.get("MONGO_URI", "mongodb://127.0.0.1:27017"))
+    ap.add_argument("--db", default=os.environ.get("MONGO_DB", "game"))
     ap.add_argument("--name", default="影歌")
     ap.add_argument("--template", default="T_MAGE_WEAPON_03")
     ap.add_argument("--seed", type=int, default=None)

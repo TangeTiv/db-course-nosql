@@ -4,8 +4,8 @@
 一键自检（端到端冒烟）：只用标准库 urllib，不依赖 pymongo。
 
 用法（在宿主机、仓库根目录跑）：
-    python tests/test_e2e.py                       # 默认打 http://192.168.174.130:8080
-    python tests/test_e2e.py --base http://127.0.0.1:8080
+    python tests/test_e2e.py                       # 默认打 http://127.0.0.1:8080（Docker 用法）
+    python tests/test_e2e.py --base http://192.168.174.130:8080   # 虚拟机 VM 用法
 
 ⚠️ 这个脚本会**真的改库**（影歌的 version/gold/耐久/背包会变）。
    跑完想看干净状态：在 VM 上执行
@@ -15,6 +15,7 @@
 """
 import argparse
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -54,7 +55,7 @@ def q(s):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="http://192.168.174.130:8080")
+    ap.add_argument("--base", default=os.environ.get("E2E_BASE", "http://127.0.0.1:8080"))
     base = ap.parse_args().base.rstrip("/")
 
     print("== T1 服务与健康 ==")

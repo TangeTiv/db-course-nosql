@@ -1,0 +1,46 @@
+# Docker 一键运行（两个容器：MongoDB 8.0 + B/S 网关）
+# 启动：docker compose up -d --build    访问：http://127.0.0.1:8080
+# 详细说明与测试步骤见 deploy/Docker说明.md
+name: game-console
+
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: game-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    # 默认只给 app 容器内网访问；若想在宿主机连 27017 调试，取消下面两行注释
+    # ports:
+    #   - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping: 1}).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: game-app
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: game
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  mongo_data:
