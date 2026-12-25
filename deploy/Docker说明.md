@@ -186,6 +186,7 @@ docker compose up -d --build
 | 现象 | 原因 | 处理 |
 | :--- | :--- | :--- |
 | `Cannot connect to the Docker daemon` | Docker Desktop 没启动 | 打开 Docker Desktop，等鲸鱼变绿再重试 |
+| 构建报 `docker-credential-desktop: executable file not found` | Git Bash 的 PATH 没带 Docker Desktop 的 bin | 换 PowerShell / Docker Desktop 终端执行；或把 `C:\Users\<你>\AppData\Local\Programs\DockerDesktop\resources\bin` 加进 PATH |
 | 拉镜像超时 / `TLS handshake` | 网络到 Docker Hub 不稳 | 重试 `docker compose pull`；或在 Docker Desktop 配国内镜像源 |
 | 页面打不开 / 8080 无响应 | `app` 还在初始化，或端口冲突 | `docker compose ps` 看 `game-app` 是否 healthy；`docker compose logs app`；端口冲突见上面改 8081 |
 | 徽章是金色「MOCK 演示数据」 | 有人改成 `--mock` 启动或没加载 `server/api_query.py` | 正常 compose 不该出现；看 `/api/health` 的 `mode/backend`，`docker compose logs app` 里应有 `live` |

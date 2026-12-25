@@ -1,0 +1,5 @@
+# 让 shell 脚本与容器配置在 Windows 上克隆后仍保持 LF —— 否则 `sh deploy/docker-entrypoint.sh` 会因 CRLF 失败
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
