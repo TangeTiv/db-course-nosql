@@ -947,6 +947,38 @@ code {
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .btn-row .btn { flex: 1 1 120px; padding: 9px 8px; font-size: 12.5px; }
 
+/* ---------- 验收工具卡（默认 hidden；?qa=1 / 页脚开关打开） ---------- */
+.qa-card {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.02);
+}
+.qa-card .card-title { color: var(--muted); font-size: 13px; }
+.qa-card .card-title .glyph { color: var(--faint); }
+.qa-card .hint { margin: 0 0 10px; }
+.qa-card .hint:last-child { margin: 10px 0 0; }
+.qa-card .btn-row .btn { flex: 1 1 100%; }
+.tag-qa {
+  color: var(--faint);
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+}
+.qa-toggle {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font: inherit;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+.qa-toggle:hover, .qa-toggle:focus-visible { opacity: 1; color: var(--text); }
+.qa-toggle[aria-pressed="true"] { color: var(--jade); opacity: 1; }
+
 #result-root, #concurrent-result-root { margin-top: 12px; }
 #result-root:empty, #concurrent-result-root:empty { margin-top: 0; }
 .result {

@@ -123,15 +123,27 @@
       </div>
       <div class="btn-row">
         <button type="button" id="btn-settle" class="btn btn-primary" disabled>确认结算</button>
-        <button type="button" id="btn-concurrent" class="btn btn-ghost" disabled
-                title="用同一个 version 同时发两次结算：一次 200、一次 409 VERSION_CONFLICT（F6 乐观锁）">并发模拟 ×2</button>
       </div>
       <div id="result-root" aria-live="polite"></div>
-      <div id="concurrent-result-root" aria-live="polite"></div>
       <details class="explanation section-explanation settle-demo">
         <summary>说明</summary>
-        <p class="hint"><b>F5 原子</b>：扣金币、发装备和更新战力在同一次写入中完成。<b>F6 乐观锁</b>：两次请求使用同一个版本号，成功写入会让另一笔请求的版本失效。点「并发模拟 ×2」会同时发两笔同样的结算（同一个 <code>version</code>），必得「1 个 200 + 1 个 409 」。</p>
+        <p class="hint"><b>F5 原子</b>：扣金币、发装备和更新战力在同一次写入中完成，失败则整笔不生效。</p>
       </details>
+    </section>
+
+    <!-- 验收工具：默认隐藏，仅供课程验收 / 答辩演示，不属于玩家界面（?qa=1 或页脚开关才显示） -->
+    <section class="card qa-card" id="qa-card" aria-label="验收工具" hidden>
+      <div class="card-head">
+        <div class="card-title"><span class="glyph" aria-hidden="true">⚙</span> 验收工具</div>
+        <span class="tag tag-qa">仅验收 · 非玩家功能</span>
+      </div>
+      <p class="hint">下面的按钮只用于验收时演示 <b>F6 乐观锁</b>：用同一个 <code>version</code> 同时发两笔相同的结算，必得「1 个 200 + 1 个 409 VERSION_CONFLICT」。玩家界面不显示这一块。</p>
+      <div class="btn-row">
+        <button type="button" id="btn-concurrent" class="btn btn-ghost" disabled
+                title="用同一个 version 同时发两次结算：一次 200、一次 409 VERSION_CONFLICT（F6 乐观锁）">并发结算 ×2（验收）</button>
+      </div>
+      <div id="concurrent-result-root" aria-live="polite"></div>
+      <p class="hint"><b>F6 乐观锁</b>：两次请求使用同一个版本号，成功写入会让另一笔请求的版本失效；一条带 <code>version</code> 条件的 <code>findOneAndUpdate</code>，单文档原子，不加锁、不开事务。</p>
     </section>
 
     <!-- 接口调用流水 -->
@@ -176,7 +188,9 @@
 
 <footer class="footer">
   <p>数据库系统原理课程设计 · 游戏角色装备系统（MongoDB） · <code>web/server.py</code> 只用 Python 标准库 · 页面数据全部来自 <code>/api/*</code></p>
-  <p class="footer-sub">M3 · sa2360 · 接口契约 v1.1（6 个接口：含 discard；字段名 / 集合名 / 路径与小组契约一致）</p>
+  <p class="footer-sub">M3 · sa2360 · 接口契约 v1.1（6 个接口：含 discard；字段名 / 集合名 / 路径与小组契约一致） ·
+    <button type="button" id="qa-toggle" class="qa-toggle" aria-pressed="false"
+            title="验收 / 答辩时打开：显示「并发结算 ×2」验收工具（也可在地址后加 ?qa=1）">验收模式 · 关</button></p>
 </footer>
 
 <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>

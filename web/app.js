@@ -627,7 +627,7 @@
       return;
     }
 
-    // 并发模拟 ×2：同 version 同时发两次
+    // 并发结算 ×2（验收工具）：同 version 同时发两次
     const results = spec.results || [];
     const okN = results.filter((r) => r.payload && r.payload.ok).length;
     const lines = results.map((r, i) => {
@@ -671,6 +671,7 @@
   async function doSettle(concurrent) {
     const c = state.char;
     if (!c || state.loading || state.settleBusy) return;
+    if (concurrent && !isQaMode()) return; // 并发结算只属于验收工具，玩家视图不开放
     const tplId = state.settleTemplate;
     if (!tplId) return;
     const name = state.name;
@@ -1005,6 +1006,41 @@
     return closeMenu;
   }
 
+  // ==========================================================================
+  // 验收模式：只有 ?qa=1 或点页脚「验收模式」才显示「验收工具」（并发结算 ×2）。
+  // 默认玩家视图里没有任何并发工具入口。
+  // ==========================================================================
+  function isQaMode() {
+    const card = $('#qa-card');
+    return !!(card && !card.hidden);
+  }
+
+  function applyQaMode(on) {
+    const card = $('#qa-card');
+    if (card) card.hidden = !on;
+    const toggle = $('#qa-toggle');
+    if (toggle) {
+      toggle.textContent = on ? '验收模式 · 开' : '验收模式 · 关';
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function initQaMode() {
+    let on = false;
+    try { on = new URLSearchParams(location.search).get('qa') === '1'; } catch (e) { on = false; }
+    applyQaMode(on);
+  }
+
+  function toggleQaMode() {
+    const on = !isQaMode();
+    applyQaMode(on);
+    try {
+      const url = new URL(location.href);
+      if (on) url.searchParams.set('qa', '1'); else url.searchParams.delete('qa');
+      history.replaceState(null, '', url.toString());
+    } catch (e) { /* 只影响地址栏，功能不受影响 */ }
+  }
+
   function bindEvents() {
     // 角色表单
     const form = $('#char-form');
@@ -1066,9 +1102,10 @@
       clearDiscardArm(true); // 点卡片空白处取消待确认
     });
 
-    // 结算按钮
+    // 结算按钮（并发结算 ×2 只在验收模式下可用）
     $('#btn-settle').addEventListener('click', () => doSettle(false));
     $('#btn-concurrent').addEventListener('click', () => doSettle(true));
+    $('#qa-toggle').addEventListener('click', toggleQaMode);
 
     // 结算结果里的「重新读取面板」
     $('#result-root').addEventListener('click', (e) => {
@@ -1085,6 +1122,7 @@
   }
 
   function boot() {
+    initQaMode();
     bindEvents();
     syncQuickChars();
     syncFilterUI();
