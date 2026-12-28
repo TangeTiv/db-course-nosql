@@ -28,7 +28,7 @@
   const ERROR_HINT = {
     VERSION_CONFLICT: '乐观锁冲突：你手上的 version 已过期（另一个窗口 / 另一条写入先成功了）。重新读取面板拿到最新 version 再试。',
     GOLD_NOT_ENOUGH: '请选择更便宜的装备，或切换到金币充足的角色。',
-    INVENTORY_FULL: '背包已满 24 格：先点装备卡片上的「删除」腾一格（删装备会掉战力），再结算；或切到没满的角色。',
+    INVENTORY_FULL: '背包已满 24 格：先点装备卡片上的「删除」腾一格（删装备会掉战力），再购买；或切到没满的角色。',
     ITEM_NOT_FOUND: '装备 / 模板不存在：背包里没有这个 instance_id，或模板 id 不存在（MOCK 重启进程会复位）。',
     CHAR_NOT_FOUND: '角色不存在：换一个角色名再试。',
     BAD_PARAM: '参数不合法（例如 delta 超出 -10..10 / delta 为 0、模板与角色职业不匹配、version 为负）。',
@@ -621,11 +621,11 @@
     if (kind === 'loading') {
       root.innerHTML = '<div class="sk sk-line w60" style="margin-bottom:10px"></div><div class="sk sk-line w100"></div>';
     } else {
-      root.innerHTML = '<div class="empty-state">先读取角色面板，再来选结算模板。</div>';
+      root.innerHTML = '<div class="empty-state">先读取角色面板，再来挑一件装备。</div>';
     }
     setSettleButtonsDisabled(true);
     const bs = $('#btn-settle');
-    if (bs) { bs.textContent = '确认结算'; bs.classList.remove('btn-warn'); }
+    if (bs) { bs.textContent = '确定购买'; bs.classList.remove('btn-warn'); }
     state.settleTemplate = null;
   }
 
@@ -673,7 +673,7 @@
     const canRedeem = affordable && !full;
     const warning = full ? '背包已满（24/24），请先腾出一格。' : '还差 ' + fmtNum(-goldAfter) + ' 金。';
     root.innerHTML =
-      '<select id="settle-template" class="settle-select" aria-label="选择要结算的装备">' + opts + '</select>' +
+      '<select id="settle-template" class="settle-select" aria-label="选择要购买的装备">' + opts + '</select>' +
       '<div class="pv-grid">' +
         '<div class="pv"><span>花费</span><b>' + fmtNum(tpl.price) + ' 金</b></div>' +
         '<div class="pv"><span>预计余额</span><b>' + (canRedeem ? fmtNum(goldAfter) + ' 金' : '—') + '</b></div>' +
@@ -687,7 +687,7 @@
     const settleBtn = $('#btn-settle');
     if (settleBtn) {
       // 不可行（满仓 / 金币不足）时按钮变警示态并写明原因；仍可点击，用来看后端 409 INVENTORY_FULL / GOLD_NOT_ENOUGH
-      settleBtn.textContent = full ? '确认结算（背包已满）' : (!affordable ? '确认结算（金币不足）' : '确认结算');
+      settleBtn.textContent = full ? '确定购买（背包已满）' : (!affordable ? '确定购买（金币不足）' : '确定购买');
       settleBtn.classList.toggle('btn-warn', !canRedeem);
     }
 
@@ -717,7 +717,7 @@
         const delta = Number(d.power) - Number(spec.prevPower);
         root.innerHTML =
           '<div class="result ok">' +
-            '<div class="result-head">已结算 ' + esc(spec.itemName) + ' <span class="status-pill st-2xx">' + status + ' OK</span></div>' +
+            '<div class="result-head">已购买 ' + esc(spec.itemName) + ' <span class="status-pill st-2xx">' + status + ' OK</span></div>' +
             '<div class="result-body">' +
               '<div class="res-kv">' +
                 '<span>余额 <b>' + fmtNum(d.gold) + ' 金</b></span>' +
@@ -732,7 +732,7 @@
         const hint = ERROR_HINT[code] || '';
         root.innerHTML =
           '<div class="result err">' +
-            '<div class="result-head">结算失败 <span class="status-pill st-' + (status ? statusClass(status) : '0') + '">' +
+            '<div class="result-head">购买失败 <span class="status-pill st-' + (status ? statusClass(status) : '0') + '">' +
               (status || 'ERR') + '</span> <span class="code-chip">' + esc(code) + '</span></div>' +
             '<div class="result-body">' + esc(msg) +
               (hint ? '<div class="res-hint">' + esc(hint) +
@@ -798,7 +798,7 @@
     const panelRequest = state.panelRequest;
     state.settleBusy = true;
     setSettleButtonsDisabled(true);
-    $('#result-root').textContent = concurrent ? '' : '正在结算 ' + itemName + '…';
+    $('#result-root').textContent = concurrent ? '' : '正在购买 ' + itemName + '…';
     $('#concurrent-result-root').textContent = concurrent ? '正在提交两笔结算…' : '';
 
     try {
