@@ -297,6 +297,16 @@ def _append_log(name, action, detail):
 # ---------------------------------------------------------------------------
 # F1  GET /api/char/<name>  —— 一次读全角色面板
 # ---------------------------------------------------------------------------
+def list_characters():
+    if MOCK:
+        return _ok([{key: MOCK_CHAR[key] for key in ("name", "class", "level")}])
+
+    rows = _get_db()["characters"].find(
+        {}, {"_id": 0, "name": 1, "class": 1, "level": 1}
+    ).sort("name", 1)
+    return _ok(list(rows))
+
+
 def get_char(name):
     if MOCK:
         return _ok(copy.deepcopy(MOCK_CHAR))
@@ -676,6 +686,8 @@ def dispatch(method, path, query=None, body=None):
 
     try:
         if method == "GET":
+            if path == "/api/characters":
+                return list_characters()
             m = _ROUTE_CHAR.match(path)
             if m:
                 return get_char(m.group(1))

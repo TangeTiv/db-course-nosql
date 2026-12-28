@@ -27,7 +27,7 @@
   const ACTION_CN = { enhance: '强化', settle: '结算', discard: '删除', battle: '战斗', equip: '装备' };
   const ERROR_HINT = {
     VERSION_CONFLICT: '乐观锁冲突：你手上的 version 已过期（另一个窗口 / 另一条写入先成功了）。重新读取面板拿到最新 version 再试。',
-    GOLD_NOT_ENOUGH: '金币不足：换一个更便宜的模板，或换一个金币充足的角色（比如 小七 / 冰痕）。',
+    GOLD_NOT_ENOUGH: '请选择更便宜的装备，或切换到金币充足的角色。',
     INVENTORY_FULL: '背包已满 24 格：先点装备卡片上的「删除」腾一格（删装备会掉战力），再结算；或切到没满的角色。',
     ITEM_NOT_FOUND: '装备 / 模板不存在：背包里没有这个 instance_id，或模板 id 不存在（MOCK 重启进程会复位）。',
     CHAR_NOT_FOUND: '角色不存在：换一个角色名再试。',
@@ -39,6 +39,8 @@
   const MAX_INV = 24;        // 背包 24 格上限（数据模型 §2）
   const DISCARD_ARM_MS = 4000; // 「删除」两段式确认：点了第一次后多少毫秒内再点才真删
   const POWER_SCALE = 10000; // 战力条满格参考值（只影响条的长度，不影响数字）
+  const LOG_PAGE_SIZE = 20;
+  const MAX_LOGS = 200;
 
   // ---------- 小工具 ----------
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -61,8 +63,11 @@
     name: '影歌',
     char: null,
     loading: false,
+    panelRequest: 0,
     slotFilter: 'all',
-    logLimit: 50,
+    openItemDetails: new Set(),
+    logLimit: LOG_PAGE_SIZE,
+    logRequest: 0,
     apiLog: [],
     settleTemplate: null,
     settleBusy: false,
@@ -223,6 +228,7 @@
     const invCount = Array.isArray(c.inventory) ? c.inventory.length : 0;
     const from = state.pendingPowerFrom;
     state.pendingPowerFrom = null;
+    const detailsOpen = $('#hero-details')?.open;
 
     $('#hero-root').innerHTML =
       '<div class="hero-main">' +
@@ -230,17 +236,21 @@
         '<div class="identity">' +
           '<div class="name-row">' +
             '<h2>' + esc(c.name) + '</h2>' +
-            '<span class="class-pill class-' + cls + '">' + (CLASS_CN[c.class] || esc(c.class)) + ' · ' + esc(c.class) + '</span>' +
-            '<span class="lv">Lv.' + esc(c.level) + '</span>' +
+            '<span class="class-pill class-' + cls + '">' + (CLASS_CN[c.class] || esc(c.class)) + '</span>' +
+            '<span class="lv">' + esc(c.level) + ' 级</span>' +
           '</div>' +
-          '<div class="id-row">' +
-            '<span>player_id <b>' + esc(c.player_id) + '</b></span><span class="sep"></span>' +
-            '<span>version <b>' + esc(c.version) + '</b></span><span class="sep"></span>' +
-            '<span>updated_at <b>' + esc(fmtTime(c.updated_at)) + '</b></span>' +
-          '</div>' +
+          '<details id="hero-details" class="explanation hero-details"' + (detailsOpen ? ' open' : '') + '>' +
+            '<summary>说明</summary>' +
+            '<div class="id-row">' +
+              '<span>角色编号 <code>player_id</code> <b>' + esc(c.player_id) + '</b></span>' +
+              '<span>版本 <code>version</code> <b>' + esc(c.version) + '</b></span>' +
+              '<span>更新时间 <code>updated_at</code> <b>' + esc(fmtTime(c.updated_at)) + '</b></span>' +
+            '</div>' +
+            '<p class="hint">战力由后端提供。进度条以 ' + fmtNum(POWER_SCALE) + ' 为满格，仅供比较。</p>' +
+          '</details>' +
         '</div>' +
         '<div class="power-block">' +
-          '<div class="power-label">战力 POWER <em>后端聚合 · F3</em></div>' +
+          '<div class="power-label">战力</div>' +
           '<div class="power-number-row">' +
             '<span id="power-value" class="power-value">' + fmtNum(power) + '</span>' +
             '<span id="power-delta" class="power-delta"></span>' +
@@ -248,13 +258,12 @@
           '<div class="power-bar" role="img" aria-label="战力条：' + fmtNum(power) + ' / ' + fmtNum(POWER_SCALE) + '">' +
             '<div id="power-fill" class="power-fill"></div>' +
           '</div>' +
-          '<div class="power-note">刻度 0 – ' + fmtNum(POWER_SCALE) + '（仅条长参考）</div>' +
         '</div>' +
       '</div>' +
       '<div class="hero-stats">' +
-        '<div class="stat stat-gold"><span>金币 GOLD</span><b id="stat-gold">' + fmtNum(c.gold) + '</b></div>' +
-        '<div class="stat"><span>攻击 ATTACK</span><b id="stat-atk">' + fmtNum(stats.attack) + '</b></div>' +
-        '<div class="stat"><span>防御 DEFENSE</span><b id="stat-def">' + fmtNum(stats.defense) + '</b></div>' +
+        '<div class="stat stat-gold"><span>金币</span><b id="stat-gold">' + fmtNum(c.gold) + '</b></div>' +
+        '<div class="stat"><span>攻击</span><b id="stat-atk">' + fmtNum(stats.attack) + '</b></div>' +
+        '<div class="stat"><span>防御</span><b id="stat-def">' + fmtNum(stats.defense) + '</b></div>' +
         '<div class="stat stat-cap"><span>背包容量</span><b class="' + (invCount >= MAX_INV ? 'is-full' : '') + '">' + invCount + ' / ' + MAX_INV + '</b></div>' +
       '</div>';
 
@@ -331,7 +340,7 @@
       const affixes = Array.isArray(it.affixes) ? it.affixes : [];
       const affixHtml = affixes.length
         ? affixes.map(affixPill).join('')
-        : '<span class="affix affix-empty">0 条词条 · 多态字段</span>';
+        : '<span class="affix affix-empty">无词条</span>';
       const enh = Number(it.enhance) || 0;
       const iid = esc(it.instance_id);
       return (
@@ -341,29 +350,32 @@
               '<span class="slot-badge" title="' + esc(SLOT_CN[it.slot] || it.slot) + '">' + (SLOT_GLYPH[it.slot] || '装') + '</span>' +
               '<h3 title="' + esc(it.name) + '">' + esc(it.name) + '</h3>' +
             '</div>' +
-            '<span class="enhance-pill' + (enh >= 7 ? ' enhance-hi' : '') + '" title="强化等级 enhance">+' + enh + '</span>' +
-          '</div>' +
-          '<div class="item-sub">' +
-            '<span class="slot-tag">' + esc(SLOT_CN[it.slot] || it.slot) + '</span>' +
-            '<span class="iid">' + iid + '</span>' +
-            '<span class="tpl" title="template_id：' + esc(it.template_id) + '">' + esc(it.template_id) + '</span>' +
+            '<span class="enhance-pill' + (enh >= 7 ? ' enhance-hi' : '') + '" title="强化等级">+' + enh + '</span>' +
           '</div>' +
           '<div class="dur-row">' +
-            '<div class="dur-head"><span>耐久 durability</span><span><b>' + dur + '</b><span class="dur-total"> / 100</span></span></div>' +
+            '<div class="dur-head"><span>耐久</span><span><b>' + dur + '</b><span class="dur-total"> / 100</span></span></div>' +
             '<div class="dur-bar" role="img" aria-label="耐久 ' + dur + ' / 100"><div class="dur-fill ' + durCls + '" style="width:' + dur + '%"></div></div>' +
           '</div>' +
           '<div class="affix-row">' + affixHtml + '</div>' +
           '<div class="item-actions">' +
-            '<div class="dur-btns" role="group" aria-label="改耐久 delta">' +
-              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-5" title="delta = -5"' + busy + '>−5</button>' +
-              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-1" title="delta = -1"' + busy + '>−1</button>' +
-              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="1" title="delta = +1"' + busy + '>+1</button>' +
-              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="5" title="delta = +5"' + busy + '>+5</button>' +
+            '<div class="dur-btns" role="group" aria-label="调整耐久">' +
+              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-5" title="降低耐久 5 点"' + busy + '>−5</button>' +
+              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-1" title="降低耐久 1 点"' + busy + '>−1</button>' +
+              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="1" title="提高耐久 1 点"' + busy + '>+1</button>' +
+              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="5" title="提高耐久 5 点"' + busy + '>+5</button>' +
             '</div>' +
             '<button type="button" class="del-btn' + (armedIid === it.instance_id ? ' is-armed' : '') + '" data-act="discard" data-iid="' + iid + '" ' +
-              'title="删除这件装备：POST /api/char/' + esc(state.name) + '/discard（$pull inventory，会掉战力）"' + busy + '>' +
+              'title="删除装备会降低战力"' + busy + '>' +
               (armedIid === it.instance_id ? '确认删除？' : '删除') + '</button>' +
           '</div>' +
+          '<details class="explanation item-details"' + (state.openItemDetails.has(it.instance_id) ? ' open' : '') + '>' +
+            '<summary>说明</summary>' +
+            '<div class="item-ids">' +
+              '<span>装备类型 <b>' + esc(SLOT_CN[it.slot] || it.slot) + '</b></span>' +
+              '<span>装备编号 <code>' + iid + '</code></span>' +
+              '<span>模板编号 <code>' + esc(it.template_id) + '</code></span>' +
+            '</div>' +
+          '</details>' +
         '</article>'
       );
     }).join('');
@@ -374,7 +386,6 @@
     const item = (state.char.inventory || []).find((it) => it.instance_id === instanceId);
     if (!item) return;
     const oldDur = Number(item.durability) || 0;
-    const versionBefore = state.char.version;
     const card = btn ? btn.closest('.item') : null;
     if (card) card.querySelectorAll('.du-btn').forEach((b) => { b.disabled = true; });
 
@@ -386,10 +397,8 @@
       state.highlightIid = instanceId;
       state.highlightAt = Date.now();
       await loadPanel(state.name, { silent: true }); // 重读面板：同步 durability / version / 日志
-      const vNow = d.version != null ? d.version : (state.char ? state.char.version : versionBefore);
       toast('ok', item.name + ' 耐久 ' + oldDur + ' → ' + d.durability,
-        'arrayFilters 按 instance_id 命中 ' + instanceId + '；战力 ' + fmtNum(d.power) + ' 不变；version ' +
-        versionBefore + ' → ' + vNow + '（v1.1 响应带回 version，面板已重读）');
+        '当前战力 ' + fmtNum(d.power));
     } else {
       const code = (r.payload && r.payload.code) || 'ERROR';
       const msg = (r.payload && r.payload.msg) || ('HTTP ' + r.status);
@@ -451,12 +460,12 @@
     if (r.payload && r.payload.ok && r.payload.data) {
       const d = r.payload.data;
       clearDiscardArm(false);
+      state.openItemDetails.delete(instanceId);
       await loadPanel(name, { silent: true }); // 重读面板：库存 -1、战力 / version 同步、日志新增
       const diff = Number(d.power) - prevPower;
-      toast('ok', '已删除 ' + item.name + '（' + instanceId + '）',
-        '$pull 摘掉该实例并重算 stats：战力 ' + fmtNum(prevPower) + ' → ' + fmtNum(d.power) +
-        '（' + (diff >= 0 ? '+' : '−') + fmtNum(Math.abs(diff)) + '）· 库存 ' + d.inventory_count +
-        ' 件 · version ' + version + ' → ' + d.version);
+      toast('ok', '已删除 ' + item.name,
+        '战力 ' + fmtNum(prevPower) + ' → ' + fmtNum(d.power) +
+        '（' + (diff >= 0 ? '+' : '−') + fmtNum(Math.abs(diff)) + '）· 背包剩余 ' + d.inventory_count + ' 件');
     } else {
       const code = (r.payload && r.payload.code) || 'ERROR';
       const msg = (r.payload && r.payload.msg) || ('HTTP ' + r.status);
@@ -499,8 +508,10 @@
   function setSettleButtonsDisabled(disabled) {
     const bs = $('#btn-settle');
     const bc = $('#btn-concurrent');
+    const select = $('#settle-template');
     if (bs) bs.disabled = disabled;
     if (bc) bc.disabled = disabled;
+    if (select) select.disabled = disabled;
   }
 
   function renderSettlePanel() {
@@ -525,30 +536,36 @@
       opts += '<optgroup label="' + esc(SLOT_CN[slot] || slot) + '">';
       group.forEach((t) => {
         opts += '<option value="' + esc(t.template_id) + '"' + (t.template_id === tpl.template_id ? ' selected' : '') + '>' +
-          esc(t.name) + ' · ' + t.price + ' 金 · 基础战力 +' + t.base_power + '</option>';
+          esc(t.name) + ' · ' + fmtNum(t.price) + ' 金</option>';
       });
       opts += '</optgroup>';
     });
 
-    const goldAfter = (Number(c.gold) || 0) - tpl.price;
-    const powerAfter = (Number(c.stats && c.stats.power) || 0) + tpl.base_power;
+    const gold = Number(c.gold) || 0;
+    const goldAfter = gold - tpl.price;
+    const power = Number(c.stats && c.stats.power) || 0;
+    const full = (c.inventory || []).length >= MAX_INV;
+    const affordable = goldAfter >= 0;
+    const canRedeem = affordable && !full;
+    const warning = full ? '背包已满（24/24），请先腾出一格。' : '还差 ' + fmtNum(-goldAfter) + ' 金。';
     root.innerHTML =
-      '<select id="settle-template" class="settle-select" aria-label="选择结算模板">' + opts + '</select>' +
-      '<div class="sel-meta">template_id <b>' + esc(tpl.template_id) + '</b> · 槽位 ' + esc(SLOT_CN[tpl.slot] || tpl.slot) + '</div>' +
+      '<select id="settle-template" class="settle-select" aria-label="选择要兑换的装备">' + opts + '</select>' +
       '<div class="pv-grid">' +
-        '<div class="pv"><span>花费 GOLD</span><b>−' + fmtNum(tpl.price) + '</b></div>' +
-        '<div class="pv"><span>战力加成</span><b class="plus">+' + fmtNum(tpl.base_power) + '</b></div>' +
-        '<div class="pv"><span>结算后战力</span><b class="' + (goldAfter < 0 ? 'warn' : 'plus') + '">' + fmtNum(powerAfter) + '</b></div>' +
+        '<div class="pv"><span>花费</span><b>' + fmtNum(tpl.price) + ' 金</b></div>' +
+        '<div class="pv"><span>预计余额</span><b>' + (canRedeem ? fmtNum(goldAfter) + ' 金' : '—') + '</b></div>' +
+        '<div class="pv"><span>预计战力</span><b class="plus">' +
+          (canRedeem ? fmtNum(power + tpl.base_power) + ' <small>(+' + fmtNum(tpl.base_power) + ')</small>' : '—') +
+        '</b></div>' +
       '</div>' +
-      '<div class="ver-line">' +
-        '<span>当前 <b>version ' + esc(c.version) + '</b>' + (goldAfter < 0 ? ' · <span class="warn-txt">金币不足，预计 409</span>' : '') + '</span>' +
-        '<span>预计金币 <b>' + fmtNum(goldAfter) + '</b></span>' +
-      '</div>';
+      '<p class="settle-balance">当前余额 ' + fmtNum(gold) + ' 金' +
+        (canRedeem ? '' : ' <strong>' + warning + '</strong>') + '</p>';
 
     const sel = $('#settle-template');
     if (sel) {
       sel.addEventListener('change', (e) => {
         state.settleTemplate = e.target.value;
+        $('#result-root').replaceChildren();
+        $('#concurrent-result-root').replaceChildren();
         renderSettlePanel(); // 重画预览（不影响后端；最终数字以接口响应为准）
         const again = $('#settle-template');
         if (again) again.focus();
@@ -558,7 +575,7 @@
   }
 
   function renderSettleResult(spec) {
-    const root = $('#result-root');
+    const root = $(spec.kind === 'single' ? '#result-root' : '#concurrent-result-root');
     if (!root) return;
 
     if (spec.kind === 'single') {
@@ -569,15 +586,13 @@
         const delta = Number(d.power) - Number(spec.prevPower);
         root.innerHTML =
           '<div class="result ok">' +
-            '<div class="result-head">结算成功 <span class="status-pill st-2xx">' + status + ' OK</span></div>' +
+            '<div class="result-head">已兑换 ' + esc(spec.itemName) + ' <span class="status-pill st-2xx">' + status + ' OK</span></div>' +
             '<div class="result-body">' +
               '<div class="res-kv">' +
-                '<span>gold <b>' + fmtNum(d.gold) + '</b></span>' +
-                '<span>power <b>' + fmtNum(d.power) + '</b> <b class="up">(' + (delta >= 0 ? '+' : '−') + fmtNum(Math.abs(delta)) + ')</b></span>' +
-                '<span>inventory_count <b>' + esc(d.inventory_count) + '</b></span>' +
-                '<span>version <b>' + esc(spec.version) + ' → ' + esc(d.version) + '</b></span>' +
+                '<span>余额 <b>' + fmtNum(d.gold) + ' 金</b></span>' +
+                '<span>战力 <b>' + fmtNum(d.power) + '</b> <b class="up">(' + (delta >= 0 ? '+' : '−') + fmtNum(Math.abs(delta)) + ')</b></span>' +
+                '<span>背包 <b>' + esc(d.inventory_count) + '/' + MAX_INV + '</b></span>' +
               '</div>' +
-              '<div class="res-hint">模板 ' + esc(spec.tplId) + '：面板已自动重读，金币 / 战力 / 新装备都以后端返回为准。</div>' +
             '</div>' +
           '</div>';
       } else {
@@ -608,8 +623,8 @@
         const d = r.payload.data;
         return '<div class="res-line"><span class="who">' + label + '</span>' +
           '<span class="status-pill st-2xx">' + st + ' OK</span>' +
-          '<span>gold <b>' + fmtNum(d.gold) + '</b> · power <b>' + fmtNum(d.power) + '</b> · 库存 <b>' + esc(d.inventory_count) +
-          '</b> 件 · version <b>' + esc(spec.version) + ' → ' + esc(d.version) + '</b></span></div>';
+          '<span>余额 <b>' + fmtNum(d.gold) + ' 金</b> · 战力 <b>' + fmtNum(d.power) + '</b> · 背包 <b>' + esc(d.inventory_count) +
+          '/' + MAX_INV + '</b> · 版本 <b>' + esc(spec.version) + ' → ' + esc(d.version) + '</b></span></div>';
       }
       const code = (r.payload && r.payload.code) || 'ERROR';
       const msg = (r.payload && r.payload.msg) || '未知错误';
@@ -618,86 +633,56 @@
         '<span class="code-chip">' + esc(code) + '</span>' +
         '<span>' + esc(msg) + '</span></div>';
     }).join('');
-    const good = okN === 1 && results.length === 2;
-    const headPill = '<span class="status-pill ' + (good ? 'st-2xx' : 'st-4xx') + '">' + okN + ' 成功 · ' + (results.length - okN) + ' 冲突</span>';
+    const conflicts = results.filter((r) => r.payload && r.payload.code === 'VERSION_CONFLICT').length;
+    const good = okN === 1 && conflicts === 1;
+    const headPill = '<span class="status-pill ' + (good ? 'st-2xx' : 'st-4xx') + '">' +
+      okN + ' 成功 · ' + (good ? '1 版本冲突' : (results.length - okN) + ' 失败') + '</span>';
     root.innerHTML =
       '<div class="result ' + (good ? 'ok' : 'err') + '">' +
         '<div class="result-head">并发结算 ×2 ' + headPill + '</div>' +
         '<div class="result-body">' +
           '<div class="res-pair">' + lines + '</div>' +
-          '<div class="res-hint">两次请求带同一个 version=' + esc(spec.version) + '：单文档条件更新是原子的，只有一个命中 version 条件，另一个明确 409。' +
-            (good ? '' : ' （若两个都成功或两个都失败，请检查后端实现。）') + '</div>' +
+          '<div class="res-hint">两次请求使用版本 ' + esc(spec.version) +
+            (good ? '，这次只扣了一笔金币。' : '，具体结果见各请求的状态。') + '</div>' +
         '</div>' +
       '</div>';
   }
 
-  async function doSettle() {
+  async function doSettle(concurrent) {
     const c = state.char;
-    if (!c || state.settleBusy) return;
+    if (!c || state.loading || state.settleBusy) return;
     const tplId = state.settleTemplate;
     if (!tplId) return;
     const name = state.name;
     const version = c.version;
     const prevPower = Number(c.stats && c.stats.power) || 0;
+    const itemName = compatibleTemplates(c).find((t) => t.template_id === tplId).name;
+    const panelRequest = state.panelRequest;
     state.settleBusy = true;
     setSettleButtonsDisabled(true);
+    $('#result-root').textContent = concurrent ? '' : '正在兑换 ' + itemName + '…';
+    $('#concurrent-result-root').textContent = concurrent ? '正在提交两笔结算…' : '';
 
-    const r = await api('POST', '/api/char/' + encodeURIComponent(name) + '/settle',
-      { instance_id: tplId, version: version });
-    renderSettleResult({ kind: 'single', status: r.status, payload: r.payload, tplId: tplId, version: version, prevPower: prevPower });
+    try {
+      const send = () => api('POST', '/api/char/' + encodeURIComponent(name) + '/settle',
+        { instance_id: tplId, version: version });
+      const results = concurrent ? await Promise.all([send(), send()]) : [await send()];
+      if (state.panelRequest !== panelRequest) return;
 
-    if (r.payload && r.payload.ok && r.payload.data) {
-      const d = r.payload.data;
-      state.pendingPowerFrom = prevPower;
-      await loadPanel(name, { silent: true });
-      const inv = (state.char && state.char.inventory) || [];
-      if (inv.length) {
-        state.highlightIid = inv[inv.length - 1].instance_id;
-        state.highlightAt = Date.now();
-        renderInventory();
+      const [first] = results;
+      renderSettleResult(concurrent
+        ? { kind: 'pair', results, version }
+        : { kind: 'single', status: first.status, payload: first.payload, itemName, prevPower });
+
+      if (results.some((r) => r.payload && r.payload.ok)) {
+        const oldItems = new Set((c.inventory || []).map((item) => item.instance_id));
+        state.pendingPowerFrom = prevPower;
+        await loadPanel(name, { silent: true, redemption: { tplId, itemName, oldItems } });
       }
-      toast('ok', '结算成功：+' + fmtNum(Number(d.power) - prevPower) + ' 战力',
-        '金币 ' + fmtNum(d.gold) + ' · 库存 ' + d.inventory_count + ' 件 · version ' + version + ' → ' + d.version);
-    } else {
-      const code = (r.payload && r.payload.code) || 'ERROR';
-      const msg = (r.payload && r.payload.msg) || ('HTTP ' + r.status);
-      toast('err', '结算失败 · ' + code, msg);
+    } finally {
+      state.settleBusy = false;
+      setSettleButtonsDisabled(state.loading || !$('#settle-template'));
     }
-    state.settleBusy = false;
-    setSettleButtonsDisabled(state.loading || !state.char);
-  }
-
-  async function doConcurrentSettle() {
-    const c = state.char;
-    if (!c || state.settleBusy) return;
-    const tplId = state.settleTemplate;
-    if (!tplId) return;
-    const name = state.name;
-    const version = c.version;
-    const prevPower = Number(c.stats && c.stats.power) || 0;
-    state.settleBusy = true;
-    setSettleButtonsDisabled(true);
-
-    const send = () => api('POST', '/api/char/' + encodeURIComponent(name) + '/settle',
-      { instance_id: tplId, version: version });
-    const results = await Promise.all([send(), send()]);
-    renderSettleResult({ kind: 'pair', results: results, tplId: tplId, version: version });
-
-    if (results.some((r) => r.payload && r.payload.ok)) {
-      state.pendingPowerFrom = prevPower;
-      await loadPanel(name, { silent: true });
-      const inv = (state.char && state.char.inventory) || [];
-      if (inv.length) {
-        state.highlightIid = inv[inv.length - 1].instance_id;
-        state.highlightAt = Date.now();
-        renderInventory();
-      }
-      toast('ok', '并发结算完成：一个成功、一个冲突', '同 version=' + version + ' 两次请求 → 只命中一次 version 条件（F6 乐观锁）');
-    } else {
-      toast('err', '并发结算：两个都未成功', '看结果卡片里的错误码');
-    }
-    state.settleBusy = false;
-    setSettleButtonsDisabled(state.loading || !state.char);
   }
 
   // ==========================================================================
@@ -715,18 +700,13 @@
     });
   }
 
-  function syncLogLimitUI() {
-    document.querySelectorAll('#log-limit .filter-btn').forEach((b) => {
-      b.classList.toggle('active', Number(b.dataset.limit) === state.logLimit);
-    });
-  }
-
   async function loadPanel(rawName, opts) {
     const silent = !!(opts && opts.silent);
     const name = String(rawName == null ? '' : rawName).trim();
     if (!name) { toast('err', '角色名不能为空', '请输入角色名，例如 影歌'); return false; }
     if (state.loading && silent) return false;
 
+    const request = ++state.panelRequest;
     clearDiscardArm(false);
     state.loading = true;
     const btnLoad = $('#btn-load');
@@ -735,15 +715,23 @@
       state.char = null;
       state.settleTemplate = null;
       state.highlightIid = null;
+      state.pendingPowerFrom = null;
+      state.logRequest++;
+      state.logLimit = LOG_PAGE_SIZE;
+      $('#logs-more').hidden = true;
+      $('#logs-status').textContent = '';
+      $('#logs-root').innerHTML = '<div class="log-empty">正在读取角色活动日志…</div>';
       renderHeroSkeleton();
       $('#inv-root').innerHTML = '<div class="empty-state">正在读取角色面板…</div>';
       $('#inv-count').textContent = '—';
       clearSettlePanel('loading');
-      $('#result-root').innerHTML = '';
+      $('#result-root').replaceChildren();
+      $('#concurrent-result-root').replaceChildren();
     }
 
     const prevName = state.name;
     const r = await api('GET', '/api/char/' + encodeURIComponent(name));
+    if (request !== state.panelRequest) return false;
     state.loading = false;
     if (btnLoad) btnLoad.disabled = false;
 
@@ -757,6 +745,7 @@
         clearSettlePanel('error');
         $('#logs-root').innerHTML = '<div class="log-empty">未选中有效角色。</div>';
       } else {
+        state.pendingPowerFrom = null;
         toast('err', '刷新面板失败 · ' + code, msg);
       }
       return false;
@@ -770,12 +759,20 @@
     syncQuickChars();
     if (data.name !== prevName) {
       state.slotFilter = 'all';
+      state.openItemDetails.clear();
       syncFilterUI();
+    }
+    const redemption = opts && opts.redemption;
+    const newItem = redemption && (data.inventory || []).find((item) =>
+      item.template_id === redemption.tplId && !redemption.oldItems.has(item.instance_id));
+    if (newItem) {
+      state.highlightIid = newItem.instance_id;
+      state.highlightAt = Date.now();
     }
     renderHero();
     renderInventory();
     renderSettlePanel();
-    loadLogs(state.logLimit); // 日志跟着角色走（不 await，避免阻塞主渲染）
+    loadLogs(state.logLimit, { redemption: newItem && { instanceId: newItem.instance_id, itemName: redemption.itemName } });
     return true;
   }
 
@@ -799,10 +796,10 @@
       return '<div class="stat-row">' +
         '<div class="stat-cls cls-' + cls + '"><span class="cls-dot"></span>' +
           '<span class="cls-info"><span class="cls-name">' + esc(cn) + '</span>' +
-          '<span class="cls-count">' + esc(row.class) + ' · ' + esc(row.player_count) + ' 人</span></span></div>' +
+          '<span class="cls-count">' + esc(row.player_count) + ' 人</span></span></div>' +
         '<div class="stat-bar" role="img" aria-label="' + esc(cn) + ' 平均战力 ' + fmt1(avg) + '">' +
           '<div class="stat-fill" data-w="' + pct.toFixed(1) + '"></div></div>' +
-        '<div class="stat-nums"><b>avg ' + fmt1(avg) + '</b><small>max ' + fmtNum(row.max_power) + '</small></div>' +
+        '<div class="stat-nums"><b>平均 ' + fmt1(avg) + '</b><small>最高 ' + fmtNum(row.max_power) + '</small></div>' +
         '</div>';
     }).join('');
     requestAnimationFrame(() => {
@@ -813,43 +810,184 @@
   // ==========================================================================
   // 战斗日志（F7）
   // ==========================================================================
-  async function loadLogs(limit) {
-    state.logLimit = Number(limit) || 50;
-    syncLogLimitUI();
+  async function loadLogs(limit, { more = false, redemption } = {}) {
+    const request = ++state.logRequest;
     const root = $('#logs-root');
+    const status = $('#logs-status');
+    const button = $('#logs-more');
     const name = state.name;
-    root.innerHTML = '<div class="log-empty">正在读取战斗日志…</div>';
-    const r = await api('GET', '/api/logs/' + encodeURIComponent(name) + '?limit=' + encodeURIComponent(state.logLimit));
-    if (state.name !== name) return; // 已经切了角色，旧响应丢弃
+    const scrollTop = root.scrollTop;
+    // 多取一条来判断是否还有记录，接口最多返回 200 条。
+    const fetchLimit = Math.min(limit + 1, MAX_LOGS);
+    button.disabled = true;
+    status.textContent = '正在读取活动记录…';
+    const r = await api('GET', '/api/logs/' + encodeURIComponent(name) + '?limit=' + fetchLimit);
+    if (request !== state.logRequest) return;
+    button.disabled = false;
     if (!(r.payload && r.payload.ok && Array.isArray(r.payload.data))) {
-      root.innerHTML = '<div class="log-empty">日志加载失败：' + esc((r.payload && r.payload.msg) || ('HTTP ' + r.status)) + '</div>';
+      const message = '日志加载失败：' + ((r.payload && r.payload.msg) || ('HTTP ' + r.status));
+      if (!more) {
+        root.replaceChildren();
+        button.hidden = true;
+      }
+      status.textContent = message;
       return;
     }
-    const rows = r.payload.data;
+    state.logLimit = limit;
+    const rows = r.payload.data.slice(0, limit);
+    const hasMore = r.payload.data.length > limit;
+    if (!hasMore && document.activeElement === button) root.focus();
+    button.hidden = !hasMore;
+    status.textContent = rows.length ? '已显示 ' + rows.length + ' 条' : '';
     if (!rows.length) {
-      root.innerHTML = '<div class="log-empty">「' + esc(name) + '」还没有战斗日志。</div>';
+      root.innerHTML = '<div class="log-empty">「' + esc(name) + '」还没有活动记录。</div>';
       return;
     }
-    root.innerHTML = rows.map((row) => {
+    const newLogIndex = redemption ? rows.findIndex((row) =>
+      row.action === 'settle' &&
+      (String(row.detail).includes('（' + redemption.instanceId + '）') ||
+        (state.mode !== 'live' && row.detail === '副本结算获得 1 件装备：' + redemption.itemName))) : -1;
+    root.innerHTML = rows.map((row, i) => {
       const act = String(row.action || '');
       const actCls = ['enhance', 'settle', 'discard', 'battle', 'equip'].indexOf(act) >= 0 ? 'act-' + act : '';
-      return '<div class="log-row">' +
+      return '<div class="log-row' + (i === newLogIndex ? ' is-new' : '') + '">' +
         '<span class="log-ts">' + esc(fmtTime(row.ts)) + '</span>' +
         '<span class="log-act ' + actCls + '">' + esc(ACTION_CN[act] || act || '—') + '</span>' +
         '<span class="log-detail" title="' + esc(row.detail || '') + '">' + esc(row.detail || '') + '</span>' +
         '</div>';
     }).join('');
-    root.scrollTop = 0;
+    root.scrollTop = more ? scrollTop : 0;
   }
 
   // ==========================================================================
   // 事件绑定
   // ==========================================================================
+  function bindCharacterPicker() {
+    const picker = $('#char-picker');
+    const toggle = $('#char-toggle');
+    const menu = $('#char-menu');
+    const search = $('#char-search');
+    const status = $('#char-status');
+    const list = $('#char-list');
+    const retry = $('#char-retry');
+    let rows = null;
+    let loading = false;
+
+    function renderCharacters() {
+      if (!rows) return;
+      const query = search.value.trim().toLowerCase();
+      const matches = rows.filter((row) => row.name.toLowerCase().includes(query));
+      const groups = new Map(Object.keys(CLASS_CN).map((cls) => [cls, []]));
+      for (const row of matches) {
+        if (!groups.has(row.class)) groups.set(row.class, []);
+        groups.get(row.class).push(row);
+      }
+      const selected = state.char && state.char.name;
+      status.textContent = query
+        ? (matches.length ? '找到 ' + matches.length + ' 个角色' : '没有匹配的角色')
+        : '共 ' + rows.length + ' 个角色';
+      list.classList.toggle('is-filtering', Boolean(query));
+      list.innerHTML = Array.from(groups)
+        .filter(([, members]) => members.length)
+        .map(([cls, members]) => {
+          const options = members.map((row) =>
+            '<li><button type="button" class="char-option" data-name="' + esc(row.name) + '"' +
+            (row.name === selected ? ' aria-current="true"' : '') + '><span>' + esc(row.name) +
+            '</span><small>' + esc(row.level) + ' 级</small></button></li>'
+          ).join('');
+          return '<details class="char-group"' + (query ? ' open' : ' name="char-professions"') + '>' +
+            '<summary>' + esc(CLASS_CN[cls] || cls || '其他职业') +
+            '<span class="char-group-count">' + members.length + ' 人</span></summary>' +
+            '<ul class="char-members">' + options + '</ul></details>';
+        }).join('');
+      list.scrollTop = 0;
+    }
+
+    async function readCharacters() {
+      if (loading) return;
+      loading = true;
+      rows = null;
+      retry.hidden = true;
+      list.replaceChildren();
+      status.textContent = '正在读取角色列表…';
+      const r = await api('GET', '/api/characters');
+      loading = false;
+      if (!(r.payload && r.payload.ok && Array.isArray(r.payload.data))) {
+        status.textContent = '角色列表加载失败';
+        retry.hidden = false;
+        return;
+      }
+      rows = r.payload.data.slice().sort((a, b) => Number(b.level) - Number(a.level));
+      renderCharacters();
+    }
+
+    function closeMenu(restoreFocus = false) {
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => {
+      if (!menu.hidden) {
+        closeMenu(true);
+        return;
+      }
+      menu.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      search.value = '';
+      search.focus();
+      readCharacters();
+    });
+    search.addEventListener('input', renderCharacters);
+    search.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        const options = list.querySelectorAll('.char-group[open] .char-option');
+        if (search.value.trim() && options.length === 1 && list.querySelectorAll('.char-option').length === 1) {
+          options[0].click();
+        }
+      }
+      if (e.key === 'ArrowDown') {
+        const option = list.querySelector('.char-group[open] .char-option');
+        const target = (search.value.trim() && option) || list.querySelector('summary');
+        if (!target) return;
+        e.preventDefault();
+        target.focus();
+      }
+    });
+    list.addEventListener('click', (e) => {
+      const option = e.target.closest('.char-option');
+      if (!option) return;
+      $('#char-name').value = option.dataset.name;
+      closeMenu(true);
+      loadPanel(option.dataset.name);
+    });
+    retry.addEventListener('click', () => {
+      search.focus();
+      readCharacters();
+    });
+    picker.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !e.isComposing && !menu.hidden) {
+        e.preventDefault();
+        closeMenu(true);
+      }
+    });
+    picker.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !picker.contains(e.relatedTarget)) closeMenu();
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !picker.contains(e.target)) closeMenu();
+    });
+    return closeMenu;
+  }
+
   function bindEvents() {
     // 角色表单
     const form = $('#char-form');
+    const closeCharacterMenu = bindCharacterPicker();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      closeCharacterMenu();
       loadPanel($('#char-name').value);
     });
 
@@ -879,7 +1017,15 @@
     });
 
     // 强化 / 删除按钮（事件委托：装备卡片是动态重画的）
+    $('#inv-root').addEventListener('toggle', (e) => {
+      const details = e.target;
+      if (!details.matches('.item-details')) return;
+      const iid = details.closest('.item').dataset.iid;
+      if (details.open) state.openItemDetails.add(iid);
+      else state.openItemDetails.delete(iid);
+    }, true);
     $('#inv-root').addEventListener('click', (e) => {
+      if (e.target.closest('.item-details')) return;
       const enhBtn = e.target.closest('button[data-act="enhance"]');
       if (enhBtn) {
         if (enhBtn.disabled) return;
@@ -897,23 +1043,20 @@
     });
 
     // 结算按钮
-    $('#btn-settle').addEventListener('click', doSettle);
-    $('#btn-concurrent').addEventListener('click', doConcurrentSettle);
+    $('#btn-settle').addEventListener('click', () => doSettle(false));
+    $('#btn-concurrent').addEventListener('click', () => doSettle(true));
 
     // 结算结果里的「重新读取面板」
     $('#result-root').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act="reload-panel"]');
       if (!btn) return;
       loadPanel(state.name).then((ok) => {
-        if (ok && state.char) toast('info', '已重新读取面板', '当前 version ' + state.char.version + '，可以再次结算');
+        if (ok && state.char) toast('info', '已重新读取面板', '可以再次结算');
       });
     });
 
-    // 日志条数
-    $('#log-limit').addEventListener('click', (e) => {
-      const btn = e.target.closest('.filter-btn[data-limit]');
-      if (!btn) return;
-      loadLogs(Number(btn.dataset.limit));
+    $('#logs-more').addEventListener('click', () => {
+      loadLogs(Math.min(state.logLimit + LOG_PAGE_SIZE, MAX_LOGS), { more: true });
     });
   }
 
@@ -921,7 +1064,6 @@
     bindEvents();
     syncQuickChars();
     syncFilterUI();
-    syncLogLimitUI();
     loadHealth();
     loadClassStats();
     loadPanel(state.name);

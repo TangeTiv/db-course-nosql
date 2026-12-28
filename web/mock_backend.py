@@ -115,6 +115,13 @@ class MockBackend:
         return {"attack": attack, "defense": defense, "power": power}
 
     # ---------- 6 个接口 ----------
+    def list_characters(self):
+        with self._lock:
+            return 200, {"ok": True, "data": [
+                {key: c[key] for key in ("name", "class", "level")}
+                for c in sorted(self._chars.values(), key=lambda c: c["name"])
+            ]}
+
     def get_char(self, name):
         with self._lock:
             c = self._chars.get(name)

@@ -60,6 +60,7 @@ STATIC_TYPES = {
 # 路由表： (名字, 正则, 允许的方法)。路径是 URL 解码后的路径
 ROUTES = [
     ("health",      re.compile(r"^/api/health$"),                   "GET"),
+    ("characters",  re.compile(r"^/api/characters$"),               "GET"),
     ("class_stats", re.compile(r"^/api/class/stats$"),              "GET"),
     ("char_get",    re.compile(r"^/api/char/([^/]+)$"),             "GET"),
     ("enhance",     re.compile(r"^/api/char/([^/]+)/enhance$"),     "POST"),
@@ -123,6 +124,9 @@ class MockBackendAdapter:
     @property
     def fallback_reason(self):
         return self._mock.fallback_reason
+
+    def list_characters(self):
+        return self._mock.list_characters()
 
     def get_char(self, name):
         return self._mock.get_char(name)
@@ -190,6 +194,9 @@ class ModuleBackend:
             return self._norm(fn(*args))
         raise LookupError("server/api_query.py 里既没有 handle_api/dispatch，也没有 %s()" % fn_name)
 
+    def list_characters(self):
+        return self._call("GET", "/api/characters", {}, None, "list_characters")
+
     def get_char(self, name):
         # 与类文档一致：传给 api_query 的 path 是 URL 解码后的完整路径
         return self._call("GET", "/api/char/" + name, {}, None, "get_char", name)
@@ -249,6 +256,9 @@ class UpstreamBackend:
                 return 500, err_payload("INTERNAL", "上游返回非 JSON（HTTP %d）" % exc.code)
         except Exception as exc:
             return 500, err_payload("INTERNAL", "上游接口不可达：%s" % exc)
+
+    def list_characters(self):
+        return self._req("GET", "/api/characters")
 
     def get_char(self, name):
         return self._req("GET", "/api/char/" + urllib.parse.quote(name))
@@ -448,6 +458,11 @@ class Handler(BaseHTTPRequestHandler):
                 if mode == "mock-fallback":
                     data["reason"] = getattr(backend, "fallback_reason", None) or ""
                 return self._send_json(200, {"ok": True, "data": data})
+
+            # ----- GET /api/characters（角色选择器）-----
+            if route == "characters":
+                status, payload = backend.list_characters()
+                return self._send_json(status, payload)
 
             # ----- GET /api/class/stats（F3）-----
             if route == "class_stats":
