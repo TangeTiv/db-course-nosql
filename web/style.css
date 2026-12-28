@@ -310,6 +310,17 @@ code {
   border-color: rgba(198, 163, 106, 0.48);
   background: var(--gold-soft);
 }
+/* 确认结算按钮在「满仓 / 金币不足」时的警示态：仍可点（演示 409），但一眼看出不可行 */
+.btn-primary.btn-warn {
+  color: var(--rose-light);
+  background: var(--rose-soft);
+  border-color: rgba(209, 122, 107, 0.55);
+}
+.btn-primary.btn-warn:hover:not(:disabled) {
+  color: #ffe1da;
+  background: rgba(209, 122, 107, 0.2);
+  border-color: rgba(209, 122, 107, 0.75);
+}
 .btn.is-busy { pointer-events: none; opacity: 0.65; }
 
 /* ---------- 角色选择条 ---------- */
@@ -505,6 +516,19 @@ code {
   border-radius: 7px;
   background: var(--gold-soft);
   border: 1px solid rgba(198, 163, 106, 0.3);
+}
+/* 乐观锁版本号徽章（每次写入 +1）：F2 / F6 演示时直接在主面板上看到 v12 → v13 */
+.ver-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--violet);
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: rgba(167, 147, 224, 0.1);
+  border: 1px solid rgba(167, 147, 224, 0.32);
+  cursor: default;
 }
 .hero-details { margin-top: 6px; }
 .id-row {
@@ -920,10 +944,8 @@ code {
   margin: 0 1px 12px;
 }
 .settle-balance strong { color: var(--rose); margin-left: 6px; }
-.settle-demo .btn { margin-top: 8px; }
-
-.btn-row { display: flex; gap: 8px; margin-top: 2px; }
-.btn-row .btn { flex: 1 1 0; padding: 9px 8px; font-size: 12.5px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.btn-row .btn { flex: 1 1 120px; padding: 9px 8px; font-size: 12.5px; }
 
 #result-root, #concurrent-result-root { margin-top: 12px; }
 #result-root:empty, #concurrent-result-root:empty { margin-top: 0; }
@@ -956,9 +978,13 @@ code {
 .res-kv span { white-space: nowrap; color: var(--muted); }
 .res-kv b { color: var(--text); font-family: var(--font-mono); font-weight: 600; }
 .res-kv b.up { color: var(--jade); }
-.res-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.res-line { display: flex; align-content: flex-start; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12px; padding: 7px; border: 1px solid var(--line); border-radius: 8px; }
+.res-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.res-line { display: flex; flex-direction: column; gap: 4px; font-size: 12px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; }
 .res-line .who { font-size: 11px; color: var(--faint); letter-spacing: 0.06em; }
+.res-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.res-line .res-kv { gap: 3px 10px; font-size: 11.5px; }
+.res-msg { color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+.res-line.res-fail { border-color: rgba(209, 122, 107, 0.3); background: rgba(209, 122, 107, 0.05); }
 .res-hint { margin-top: 4px; font-size: 11.5px; color: var(--faint); }
 .status-pill {
   font-family: var(--font-mono);

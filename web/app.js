@@ -238,6 +238,7 @@
             '<h2>' + esc(c.name) + '</h2>' +
             '<span class="class-pill class-' + cls + '">' + (CLASS_CN[c.class] || esc(c.class)) + '</span>' +
             '<span class="lv">' + esc(c.level) + ' 级</span>' +
+            '<span class="ver-pill" id="hero-version" title="乐观锁版本号 version：每次写入 +1（F6 并发结算用它判冲突）">v' + esc(c.version) + '</span>' +
           '</div>' +
           '<details id="hero-details" class="explanation hero-details"' + (detailsOpen ? ' open' : '') + '>' +
             '<summary>说明</summary>' +
@@ -386,6 +387,7 @@
     const item = (state.char.inventory || []).find((it) => it.instance_id === instanceId);
     if (!item) return;
     const oldDur = Number(item.durability) || 0;
+    const versionBefore = Number(state.char.version) || 0;
     const card = btn ? btn.closest('.item') : null;
     if (card) card.querySelectorAll('.du-btn').forEach((b) => { b.disabled = true; });
 
@@ -397,8 +399,9 @@
       state.highlightIid = instanceId;
       state.highlightAt = Date.now();
       await loadPanel(state.name, { silent: true }); // 重读面板：同步 durability / version / 日志
+      const vAfter = d.version != null ? d.version : (state.char ? state.char.version : '');
       toast('ok', item.name + ' 耐久 ' + oldDur + ' → ' + d.durability,
-        '当前战力 ' + fmtNum(d.power));
+        '当前战力 ' + fmtNum(d.power) + ' · version ' + versionBefore + ' → ' + vAfter);
     } else {
       const code = (r.payload && r.payload.code) || 'ERROR';
       const msg = (r.payload && r.payload.msg) || ('HTTP ' + r.status);
@@ -463,9 +466,11 @@
       state.openItemDetails.delete(instanceId);
       await loadPanel(name, { silent: true }); // 重读面板：库存 -1、战力 / version 同步、日志新增
       const diff = Number(d.power) - prevPower;
+      const vAfter = d.version != null ? d.version : (state.char ? state.char.version : '');
       toast('ok', '已删除 ' + item.name,
         '战力 ' + fmtNum(prevPower) + ' → ' + fmtNum(d.power) +
-        '（' + (diff >= 0 ? '+' : '−') + fmtNum(Math.abs(diff)) + '）· 背包剩余 ' + d.inventory_count + ' 件');
+        '（' + (diff >= 0 ? '+' : '−') + fmtNum(Math.abs(diff)) + '）· 背包剩余 ' + d.inventory_count +
+        ' 件 · version ' + version + ' → ' + vAfter);
     } else {
       const code = (r.payload && r.payload.code) || 'ERROR';
       const msg = (r.payload && r.payload.msg) || ('HTTP ' + r.status);
@@ -502,6 +507,8 @@
       root.innerHTML = '<div class="empty-state">先读取角色面板，再来选结算模板。</div>';
     }
     setSettleButtonsDisabled(true);
+    const bs = $('#btn-settle');
+    if (bs) { bs.textContent = '确认结算'; bs.classList.remove('btn-warn'); }
     state.settleTemplate = null;
   }
 
@@ -549,7 +556,7 @@
     const canRedeem = affordable && !full;
     const warning = full ? '背包已满（24/24），请先腾出一格。' : '还差 ' + fmtNum(-goldAfter) + ' 金。';
     root.innerHTML =
-      '<select id="settle-template" class="settle-select" aria-label="选择要兑换的装备">' + opts + '</select>' +
+      '<select id="settle-template" class="settle-select" aria-label="选择要结算的装备">' + opts + '</select>' +
       '<div class="pv-grid">' +
         '<div class="pv"><span>花费</span><b>' + fmtNum(tpl.price) + ' 金</b></div>' +
         '<div class="pv"><span>预计余额</span><b>' + (canRedeem ? fmtNum(goldAfter) + ' 金' : '—') + '</b></div>' +
@@ -559,6 +566,13 @@
       '</div>' +
       '<p class="settle-balance">当前余额 ' + fmtNum(gold) + ' 金' +
         (canRedeem ? '' : ' <strong>' + warning + '</strong>') + '</p>';
+
+    const settleBtn = $('#btn-settle');
+    if (settleBtn) {
+      // 不可行（满仓 / 金币不足）时按钮变警示态并写明原因；仍可点击，用来看后端 409 INVENTORY_FULL / GOLD_NOT_ENOUGH
+      settleBtn.textContent = full ? '确认结算（背包已满）' : (!affordable ? '确认结算（金币不足）' : '确认结算');
+      settleBtn.classList.toggle('btn-warn', !canRedeem);
+    }
 
     const sel = $('#settle-template');
     if (sel) {
@@ -586,7 +600,7 @@
         const delta = Number(d.power) - Number(spec.prevPower);
         root.innerHTML =
           '<div class="result ok">' +
-            '<div class="result-head">已兑换 ' + esc(spec.itemName) + ' <span class="status-pill st-2xx">' + status + ' OK</span></div>' +
+            '<div class="result-head">已结算 ' + esc(spec.itemName) + ' <span class="status-pill st-2xx">' + status + ' OK</span></div>' +
             '<div class="result-body">' +
               '<div class="res-kv">' +
                 '<span>余额 <b>' + fmtNum(d.gold) + ' 金</b></span>' +
@@ -621,17 +635,23 @@
       const st = r.status || 0;
       if (r.payload && r.payload.ok && r.payload.data) {
         const d = r.payload.data;
-        return '<div class="res-line"><span class="who">' + label + '</span>' +
-          '<span class="status-pill st-2xx">' + st + ' OK</span>' +
-          '<span>余额 <b>' + fmtNum(d.gold) + ' 金</b> · 战力 <b>' + fmtNum(d.power) + '</b> · 背包 <b>' + esc(d.inventory_count) +
-          '/' + MAX_INV + '</b> · 版本 <b>' + esc(spec.version) + ' → ' + esc(d.version) + '</b></span></div>';
+        return '<div class="res-line res-ok">' +
+          '<div class="res-head"><span class="who">' + label + '</span>' +
+          '<span class="status-pill st-2xx">' + st + ' OK</span></div>' +
+          '<div class="res-kv">' +
+            '<span>余额 <b>' + fmtNum(d.gold) + ' 金</b></span>' +
+            '<span>战力 <b>' + fmtNum(d.power) + '</b></span>' +
+            '<span>背包 <b>' + esc(d.inventory_count) + '/' + MAX_INV + '</b></span>' +
+            '<span>版本 <b>' + esc(spec.version) + ' → ' + esc(d.version) + '</b></span>' +
+          '</div></div>';
       }
       const code = (r.payload && r.payload.code) || 'ERROR';
       const msg = (r.payload && r.payload.msg) || '未知错误';
-      return '<div class="res-line"><span class="who">' + label + '</span>' +
+      return '<div class="res-line res-fail">' +
+        '<div class="res-head"><span class="who">' + label + '</span>' +
         '<span class="status-pill st-' + (st ? statusClass(st) : '0') + '">' + (st || 'ERR') + '</span>' +
-        '<span class="code-chip">' + esc(code) + '</span>' +
-        '<span>' + esc(msg) + '</span></div>';
+        '<span class="code-chip">' + esc(code) + '</span></div>' +
+        '<div class="res-msg">' + esc(msg) + '</div></div>';
     }).join('');
     const conflicts = results.filter((r) => r.payload && r.payload.code === 'VERSION_CONFLICT').length;
     const good = okN === 1 && conflicts === 1;
@@ -660,7 +680,7 @@
     const panelRequest = state.panelRequest;
     state.settleBusy = true;
     setSettleButtonsDisabled(true);
-    $('#result-root').textContent = concurrent ? '' : '正在兑换 ' + itemName + '…';
+    $('#result-root').textContent = concurrent ? '' : '正在结算 ' + itemName + '…';
     $('#concurrent-result-root').textContent = concurrent ? '正在提交两笔结算…' : '';
 
     try {
@@ -887,15 +907,19 @@
         ? (matches.length ? '找到 ' + matches.length + ' 个角色' : '没有匹配的角色')
         : '共 ' + rows.length + ' 个角色';
       list.classList.toggle('is-filtering', Boolean(query));
-      list.innerHTML = Array.from(groups)
-        .filter(([, members]) => members.length)
-        .map(([cls, members]) => {
+      const entries = Array.from(groups).filter(([, members]) => members.length);
+      // 不搜索时默认展开「当前角色所在职业」那一组（没有当前角色就展开第一组），
+      // 否则打开下拉只看见几行折叠的「战士 3 人 / 法师 1 人」，像列表里没有人。
+      const currentCls = state.char ? state.char.class : null;
+      const openCls = entries.some(([cls]) => cls === currentCls) ? currentCls : (entries.length ? entries[0][0] : null);
+      list.innerHTML = entries.map(([cls, members]) => {
           const options = members.map((row) =>
             '<li><button type="button" class="char-option" data-name="' + esc(row.name) + '"' +
             (row.name === selected ? ' aria-current="true"' : '') + '><span>' + esc(row.name) +
             '</span><small>' + esc(row.level) + ' 级</small></button></li>'
           ).join('');
-          return '<details class="char-group"' + (query ? ' open' : ' name="char-professions"') + '>' +
+          const open = query ? true : cls === openCls;
+          return '<details class="char-group"' + (open ? ' open' : '') + (query ? '' : ' name="char-professions"') + '>' +
             '<summary>' + esc(CLASS_CN[cls] || cls || '其他职业') +
             '<span class="char-group-count">' + members.length + ' 人</span></summary>' +
             '<ul class="char-members">' + options + '</ul></details>';

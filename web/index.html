@@ -116,20 +116,21 @@
       <div class="card-head">
         <div class="card-title"><span class="glyph" aria-hidden="true">✦</span> 副本结算</div>
       </div>
-      <p class="settle-desc">花金币兑换装备</p>
+      <p class="settle-desc">花金币结算一件新装备</p>
       <div id="settle-root">
         <div class="sk sk-line w60" style="margin-bottom:10px"></div>
         <div class="sk sk-line w100"></div>
       </div>
       <div class="btn-row">
-        <button type="button" id="btn-settle" class="btn btn-primary" disabled>确认兑换</button>
+        <button type="button" id="btn-settle" class="btn btn-primary" disabled>确认结算</button>
+        <button type="button" id="btn-concurrent" class="btn btn-ghost" disabled
+                title="用同一个 version 同时发两次结算：一次 200、一次 409 VERSION_CONFLICT（F6 乐观锁）">并发模拟 ×2</button>
       </div>
       <div id="result-root" aria-live="polite"></div>
+      <div id="concurrent-result-root" aria-live="polite"></div>
       <details class="explanation section-explanation settle-demo">
         <summary>说明</summary>
-        <p class="hint"><b>F5 原子</b>：扣金币、发装备和更新战力在同一次写入中完成。<b>F6 乐观锁</b>：两次请求使用同一个版本号，成功写入会让另一笔请求的版本失效。</p>
-        <button type="button" id="btn-concurrent" class="btn btn-ghost" disabled>并发模拟 ×2</button>
-        <div id="concurrent-result-root" aria-live="polite"></div>
+        <p class="hint"><b>F5 原子</b>：扣金币、发装备和更新战力在同一次写入中完成。<b>F6 乐观锁</b>：两次请求使用同一个版本号，成功写入会让另一笔请求的版本失效。点「并发模拟 ×2」会同时发两笔同样的结算（同一个 <code>version</code>），必得「1 个 200 + 1 个 409 」。</p>
       </details>
     </section>
 
