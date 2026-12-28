@@ -38,9 +38,104 @@
   };
   const MAX_INV = 24;        // 背包 24 格上限（数据模型 §2）
   const DISCARD_ARM_MS = 4000; // 「删除」两段式确认：点了第一次后多少毫秒内再点才真删
-  const POWER_SCALE = 10000; // 战力条满格参考值（只影响条的长度，不影响数字）
   const LOG_PAGE_SIZE = 20;
   const MAX_LOGS = 200;
+
+  // ---------- 像素行囊画风的贴图（32×32 / 20×20 硬边像素 SVG，只做装饰，不含业务数据） ----------
+  const SLOT_ICON = {
+    weapon: '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="14" y="2" width="4" height="17" fill="#cfd6dd"/>' +
+      '<rect x="15" y="3" width="2" height="15" fill="#eef2f5"/>' +
+      '<rect x="10" y="19" width="12" height="3" fill="#c9973f"/>' +
+      '<rect x="14" y="22" width="4" height="5" fill="#8a5a2b"/>' +
+      '<rect x="13" y="27" width="6" height="3" fill="#e0b23c"/>' +
+      '</svg>',
+    armor: '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="11" y="5" width="10" height="5" fill="#7a5ab0"/>' +
+      '<rect x="5" y="8" width="5" height="8" fill="#4a3475"/>' +
+      '<rect x="22" y="8" width="5" height="8" fill="#4a3475"/>' +
+      '<rect x="9" y="10" width="14" height="16" fill="#5a3f8c"/>' +
+      '<rect x="14" y="10" width="4" height="12" fill="#f3c98b"/>' +
+      '<rect x="8" y="26" width="16" height="3" fill="#3c2a63"/>' +
+      '</svg>',
+    helm: '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="9" y="4" width="14" height="11" fill="#7a5ab0"/>' +
+      '<rect x="11" y="2" width="10" height="3" fill="#9a7ac6"/>' +
+      '<rect x="7" y="14" width="18" height="4" fill="#5a3f8c"/>' +
+      '<rect x="8" y="11" width="16" height="3" fill="#3a2a55"/>' +
+      '<rect x="14" y="11" width="4" height="10" fill="#4a3475"/>' +
+      '<rect x="7" y="18" width="6" height="9" fill="#4a3475"/>' +
+      '<rect x="19" y="18" width="6" height="9" fill="#4a3475"/>' +
+      '</svg>',
+    boots: '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="10" y="5" width="8" height="12" fill="#8a6a3f"/>' +
+      '<rect x="11" y="6" width="2" height="10" fill="#a67c47"/>' +
+      '<rect x="8" y="17" width="13" height="6" fill="#a67c47"/>' +
+      '<rect x="7" y="23" width="16" height="5" fill="#5a4227"/>' +
+      '</svg>',
+    ring: '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="9" y="11" width="14" height="4" fill="#e0b23c"/>' +
+      '<rect x="9" y="19" width="14" height="4" fill="#e0b23c"/>' +
+      '<rect x="9" y="15" width="4" height="4" fill="#e0b23c"/>' +
+      '<rect x="19" y="15" width="4" height="4" fill="#e0b23c"/>' +
+      '<rect x="14" y="7" width="4" height="4" fill="#7fd6e8"/>' +
+      '<rect x="15" y="8" width="2" height="2" fill="#c8f1fa"/>' +
+      '</svg>',
+  };
+  const EMPTY_ICON = '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<rect x="15" y="11" width="2" height="10" fill="#c9b48e"/>' +
+    '<rect x="11" y="15" width="10" height="2" fill="#c9b48e"/>' +
+    '</svg>';
+
+  // 16-bit 像素头像：法师（紫尖帽）/ 战士（铁盔红缨）/ 刺客（绿兜帽）
+  const AVATAR_SVG = {
+    mage: '<svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="8" y="0" width="4" height="1" fill="#7d4aa8"/>' +
+      '<rect x="6" y="1" width="8" height="1" fill="#7d4aa8"/>' +
+      '<rect x="4" y="2" width="12" height="1" fill="#7d4aa8"/>' +
+      '<rect x="2" y="3" width="16" height="1" fill="#9a63c9"/>' +
+      '<rect x="3" y="4" width="14" height="1" fill="#f2c79a"/>' +
+      '<rect x="2" y="5" width="2" height="3" fill="#5a3a7a"/>' +
+      '<rect x="16" y="5" width="2" height="3" fill="#5a3a7a"/>' +
+      '<rect x="5" y="5" width="10" height="3" fill="#f2c79a"/>' +
+      '<rect x="6" y="6" width="2" height="1" fill="#3a2430"/>' +
+      '<rect x="12" y="6" width="2" height="1" fill="#3a2430"/>' +
+      '<rect x="4" y="8" width="12" height="1" fill="#2f5d57"/>' +
+      '<rect x="3" y="9" width="14" height="8" fill="#2f5d57"/>' +
+      '<rect x="7" y="9" width="6" height="2" fill="#f2c79a"/>' +
+      '<rect x="9" y="11" width="2" height="6" fill="#d3654a"/>' +
+      '<rect x="5" y="17" width="3" height="2" fill="#1f3f3b"/>' +
+      '<rect x="12" y="17" width="3" height="2" fill="#1f3f3b"/>' +
+      '</svg>',
+    warrior: '<svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="8" y="0" width="4" height="2" fill="#d3654a"/>' +
+      '<rect x="4" y="2" width="12" height="2" fill="#9aa3ad"/>' +
+      '<rect x="3" y="4" width="14" height="3" fill="#7c8791"/>' +
+      '<rect x="5" y="7" width="10" height="4" fill="#f2c79a"/>' +
+      '<rect x="6" y="8" width="2" height="1" fill="#3a2430"/>' +
+      '<rect x="12" y="8" width="2" height="1" fill="#3a2430"/>' +
+      '<rect x="6" y="10" width="8" height="2" fill="#8a6a3f"/>' +
+      '<rect x="2" y="12" width="16" height="2" fill="#7c8791"/>' +
+      '<rect x="3" y="14" width="14" height="5" fill="#5c6771"/>' +
+      '<rect x="8" y="15" width="4" height="2" fill="#e0b23c"/>' +
+      '<rect x="5" y="18" width="4" height="2" fill="#3c454d"/>' +
+      '<rect x="11" y="18" width="4" height="2" fill="#3c454d"/>' +
+      '</svg>',
+    rogue: '<svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="6" y="1" width="8" height="2" fill="#2f5d57"/>' +
+      '<rect x="3" y="3" width="14" height="4" fill="#2f5d57"/>' +
+      '<rect x="5" y="6" width="10" height="4" fill="#f2c79a"/>' +
+      '<rect x="6" y="7" width="2" height="1" fill="#3a2430"/>' +
+      '<rect x="12" y="7" width="2" height="1" fill="#3a2430"/>' +
+      '<rect x="5" y="9" width="10" height="2" fill="#3d3a4f"/>' +
+      '<rect x="4" y="11" width="12" height="2" fill="#3f7d3a"/>' +
+      '<rect x="3" y="13" width="14" height="5" fill="#3f7d3a"/>' +
+      '<rect x="9" y="11" width="2" height="7" fill="#2f5d3a"/>' +
+      '<rect x="5" y="18" width="4" height="2" fill="#23422a"/>' +
+      '<rect x="11" y="18" width="4" height="2" fill="#23422a"/>' +
+      '</svg>',
+  };
+  const avatarSvg = (cls) => AVATAR_SVG[cls] || AVATAR_SVG.warrior;
 
   // ---------- 小工具 ----------
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -75,6 +170,7 @@
     highlightIid: null,
     highlightAt: 0,
     discardBusy: false,      // 删除请求进行中
+    qaBusy: false,           // 验收工具里 F2 耐久调整请求进行中
     discardArmedIid: null,   // 「删除」两段式确认：当前待确认的 instance_id
     discardArmedAt: 0,
     discardTimer: null,
@@ -224,52 +320,45 @@
     const cls = CLASS_CN[c.class] ? c.class : 'warrior';
     const stats = c.stats || { attack: 0, defense: 0, power: 0 };
     const power = Number(stats.power) || 0;
-    const pct = Math.max(3, Math.min(100, (power / POWER_SCALE) * 100));
     const invCount = Array.isArray(c.inventory) ? c.inventory.length : 0;
     const from = state.pendingPowerFrom;
     state.pendingPowerFrom = null;
     const detailsOpen = $('#hero-details')?.open;
 
+    // 画风 B（像素行囊）：像素头像 + 战力大数字（不做进度条——战力无上限，条会误导）
     $('#hero-root').innerHTML =
       '<div class="hero-main">' +
-        '<div class="avatar avatar-' + cls + '" aria-hidden="true">' + (CLASS_GLYPH[cls] || '?') + '</div>' +
+        '<div class="avatar avatar-' + cls + '" aria-hidden="true">' + avatarSvg(cls) + '</div>' +
         '<div class="identity">' +
           '<div class="name-row">' +
             '<h2>' + esc(c.name) + '</h2>' +
             '<span class="class-pill class-' + cls + '">' + (CLASS_CN[c.class] || esc(c.class)) + '</span>' +
-            '<span class="lv">' + esc(c.level) + ' 级</span>' +
+            '<span class="lv">Lv.' + esc(c.level) + '</span>' +
             '<span class="ver-pill" id="hero-version" title="乐观锁版本号 version：每次写入 +1（F6 并发结算用它判冲突）">v' + esc(c.version) + '</span>' +
           '</div>' +
-          '<details id="hero-details" class="explanation hero-details"' + (detailsOpen ? ' open' : '') + '>' +
-            '<summary>说明</summary>' +
-            '<div class="id-row">' +
-              '<span>角色编号 <code>player_id</code> <b>' + esc(c.player_id) + '</b></span>' +
-              '<span>版本 <code>version</code> <b>' + esc(c.version) + '</b></span>' +
-              '<span>更新时间 <code>updated_at</code> <b>' + esc(fmtTime(c.updated_at)) + '</b></span>' +
-            '</div>' +
-            '<p class="hint">战力由后端提供。进度条以 ' + fmtNum(POWER_SCALE) + ' 为满格，仅供比较。</p>' +
-          '</details>' +
-        '</div>' +
-        '<div class="power-block">' +
-          '<div class="power-label">战力</div>' +
-          '<div class="power-number-row">' +
-            '<span id="power-value" class="power-value">' + fmtNum(power) + '</span>' +
+          '<div class="power-row">' +
+            '<span class="power-label">战力</span>' +
+            '<b id="power-value" class="power-value">' + fmtNum(power) + '</b>' +
             '<span id="power-delta" class="power-delta"></span>' +
           '</div>' +
-          '<div class="power-bar" role="img" aria-label="战力条：' + fmtNum(power) + ' / ' + fmtNum(POWER_SCALE) + '">' +
-            '<div id="power-fill" class="power-fill"></div>' +
-          '</div>' +
+          '<div class="power-from">背包 ' + invCount + ' 件装备合计 · 数字来自后端 <code>stats</code></div>' +
         '</div>' +
       '</div>' +
       '<div class="hero-stats">' +
         '<div class="stat stat-gold"><span>金币</span><b id="stat-gold">' + fmtNum(c.gold) + '</b></div>' +
         '<div class="stat"><span>攻击</span><b id="stat-atk">' + fmtNum(stats.attack) + '</b></div>' +
         '<div class="stat"><span>防御</span><b id="stat-def">' + fmtNum(stats.defense) + '</b></div>' +
-        '<div class="stat stat-cap"><span>背包容量</span><b class="' + (invCount >= MAX_INV ? 'is-full' : '') + '">' + invCount + ' / ' + MAX_INV + '</b></div>' +
-      '</div>';
-
-    const fill = $('#power-fill');
-    if (fill) requestAnimationFrame(() => { fill.style.width = pct.toFixed(1) + '%'; });
+        '<div class="stat stat-cap"><span>行囊</span><b class="' + (invCount >= MAX_INV ? 'is-full' : '') + '">' + invCount + ' / ' + MAX_INV + '</b></div>' +
+      '</div>' +
+      '<details id="hero-details" class="explanation hero-details"' + (detailsOpen ? ' open' : '') + '>' +
+        '<summary>说明</summary>' +
+        '<div class="id-row">' +
+          '<span>角色编号 <code>player_id</code> <b>' + esc(c.player_id) + '</b></span>' +
+          '<span>版本 <code>version</code> <b>' + esc(c.version) + '</b></span>' +
+          '<span>更新时间 <code>updated_at</code> <b>' + esc(fmtTime(c.updated_at)) + '</b></span>' +
+        '</div>' +
+        '<p class="hint">战力没有上限、不设满格，所以不画进度条；只显示后端 <code>stats.power</code> 的大数字与攻击 / 防御分项。</p>' +
+      '</details>';
 
     if (from != null && from !== power) {
       animateNumber($('#power-value'), from, power, 720);
@@ -312,22 +401,44 @@
     return '<span class="affix"><i>' + esc(meta.label) + '</i><em>' + esc(val) + '</em></span>';
   }
 
+  // 验收工具 · F2 耐久调整的下拉框（玩家视图不显示这张卡，但数据照样备着）
+  function syncQaItems() {
+    const sel = $('#qa-item');
+    if (!sel) return;
+    const inv = (state.char && Array.isArray(state.char.inventory)) ? state.char.inventory : [];
+    const busy = !!(state.loading || state.discardBusy || state.qaBusy);
+    const prev = sel.value;
+    if (!inv.length) {
+      sel.innerHTML = '<option value="">（当前角色没有装备）</option>';
+      sel.disabled = true;
+    } else {
+      sel.disabled = busy;
+      sel.innerHTML = inv.map((it) => '<option value="' + esc(it.instance_id) + '">' +
+        esc(it.name) + ' · +' + (Number(it.enhance) || 0) + ' · 耐久 ' + (Number(it.durability) || 0) +
+        '</option>').join('');
+      if (prev && inv.some((it) => it.instance_id === prev)) sel.value = prev;
+    }
+    document.querySelectorAll('#qa-dur-btns .qbtn').forEach((b) => { b.disabled = busy || !inv.length; });
+  }
+
   function renderInventory() {
     const c = state.char;
     const root = $('#inv-root');
     const meta = $('#inv-count');
-    if (!c) { root.innerHTML = ''; meta.textContent = '—'; return; }
+    if (!c) { root.innerHTML = ''; meta.textContent = '—'; syncQaItems(); return; }
     const inv = Array.isArray(c.inventory) ? c.inventory : [];
     const filter = state.slotFilter;
     const shown = filter === 'all' ? inv : inv.filter((it) => it.slot === filter);
-    meta.innerHTML = '共 <b>' + inv.length + '</b> 件' + (filter !== 'all' ? ' · 当前显示 ' + shown.length + ' 件' : '') + ' · 上限 ' + MAX_INV;
+    meta.innerHTML = '<b>' + inv.length + '</b> / ' + MAX_INV + ' 格' + (filter !== 'all' ? ' · 当前 ' + shown.length + ' 件' : '');
 
     if (!inv.length) {
-      root.innerHTML = '<div class="empty-state">这个角色的背包是空的（0 件装备）。</div>';
+      root.innerHTML = '<div class="empty-state">这个角色的行囊是空的（0 件装备）。</div>';
+      syncQaItems();
       return;
     }
     if (!shown.length) {
       root.innerHTML = '<div class="empty-state">「' + esc(SLOT_CN[filter] || filter) + '」槽位没有装备，点「全部」查看 ' + inv.length + ' 件。</div>';
+      syncQaItems();
       return;
     }
     const now = Date.now();
@@ -335,7 +446,7 @@
     const busy = (state.loading || state.discardBusy) ? ' disabled' : '';
     const armedIid = state.discardArmedIid && now - state.discardArmedAt < DISCARD_ARM_MS ? state.discardArmedIid : null;
 
-    root.innerHTML = shown.map((it) => {
+    const cards = shown.map((it) => {
       const dur = Math.max(0, Math.min(100, Number(it.durability) || 0));
       const durCls = dur <= 0 ? 'dur-zero' : dur >= 60 ? 'dur-high' : dur >= 25 ? 'dur-mid' : 'dur-low';
       const affixes = Array.isArray(it.affixes) ? it.affixes : [];
@@ -344,42 +455,47 @@
         : '<span class="affix affix-empty">无词条</span>';
       const enh = Number(it.enhance) || 0;
       const iid = esc(it.instance_id);
+      const iconKey = SLOT_ICON[it.slot] ? it.slot : 'weapon';
       return (
-        '<article class="item' + (hi === it.instance_id ? ' is-updated' : '') + '" data-iid="' + iid + '">' +
-          '<div class="item-top">' +
-            '<div class="item-name-row">' +
-              '<span class="slot-badge" title="' + esc(SLOT_CN[it.slot] || it.slot) + '">' + (SLOT_GLYPH[it.slot] || '装') + '</span>' +
-              '<h3 title="' + esc(it.name) + '">' + esc(it.name) + '</h3>' +
-            '</div>' +
-            '<span class="enhance-pill' + (enh >= 7 ? ' enhance-hi' : '') + '" title="强化等级">+' + enh + '</span>' +
-          '</div>' +
-          '<div class="dur-row">' +
-            '<div class="dur-head"><span>耐久</span><span><b>' + dur + '</b><span class="dur-total"> / 100</span></span></div>' +
-            '<div class="dur-bar" role="img" aria-label="耐久 ' + dur + ' / 100"><div class="dur-fill ' + durCls + '" style="width:' + dur + '%"></div></div>' +
-          '</div>' +
-          '<div class="affix-row">' + affixHtml + '</div>' +
-          '<div class="item-actions">' +
-            '<div class="dur-btns" role="group" aria-label="调整耐久">' +
-              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-5" title="降低耐久 5 点"' + busy + '>−5</button>' +
-              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="-1" title="降低耐久 1 点"' + busy + '>−1</button>' +
-              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="1" title="提高耐久 1 点"' + busy + '>+1</button>' +
-              '<button type="button" class="du-btn" data-act="enhance" data-iid="' + iid + '" data-delta="5" title="提高耐久 5 点"' + busy + '>+5</button>' +
-            '</div>' +
+        '<article class="slot item' + (hi === it.instance_id ? ' is-updated' : '') + '" data-iid="' + iid + '">' +
+          '<span class="slot-corner" title="' + esc(SLOT_CN[it.slot] || it.slot) + '">' + (SLOT_GLYPH[it.slot] || '装') + '</span>' +
+          '<div class="slot-ico" aria-hidden="true">' + SLOT_ICON[iconKey] + '</div>' +
+          '<h3 class="slot-name" title="' + esc(it.name) + '">' + esc(it.name) + '</h3>' +
+          '<div class="slot-meta"><span class="enh">+' + enh + '</span> · <span class="slot-dur' + (dur <= 25 ? ' dur-red' : '') + '">耐久 ' + dur + '</span></div>' +
+          '<div class="dur-bar" role="img" aria-label="耐久 ' + dur + ' / 100"><i class="dur-fill ' + durCls + '" style="width:' + dur + '%"></i></div>' +
+          '<div class="slot-affix">' + affixHtml + '</div>' +
+          '<div class="slot-actions">' +
             '<button type="button" class="del-btn' + (armedIid === it.instance_id ? ' is-armed' : '') + '" data-act="discard" data-iid="' + iid + '" ' +
               'title="删除装备会降低战力"' + busy + '>' +
               (armedIid === it.instance_id ? '确认删除？' : '删除') + '</button>' +
+            '<details class="explanation item-details"' + (state.openItemDetails.has(it.instance_id) ? ' open' : '') + '>' +
+              '<summary>详情</summary>' +
+              '<div class="item-ids">' +
+                '<span>类型 <b>' + esc(SLOT_CN[it.slot] || it.slot) + '</b></span>' +
+                '<span>实例 <code>' + iid + '</code></span>' +
+                '<span>模板 <code>' + esc(it.template_id) + '</code></span>' +
+              '</div>' +
+            '</details>' +
           '</div>' +
-          '<details class="explanation item-details"' + (state.openItemDetails.has(it.instance_id) ? ' open' : '') + '>' +
-            '<summary>说明</summary>' +
-            '<div class="item-ids">' +
-              '<span>装备类型 <b>' + esc(SLOT_CN[it.slot] || it.slot) + '</b></span>' +
-              '<span>装备编号 <code>' + iid + '</code></span>' +
-              '<span>模板编号 <code>' + esc(it.template_id) + '</code></span>' +
-            '</div>' +
-          '</details>' +
         '</article>'
       );
     }).join('');
+
+    // 空格子：宽屏下 ≥8 件时补满 24 格（一眼看出满仓边界：冰痕 24 件就没有空格）；少件或窄屏只补齐本行
+    const narrow = !!(window.matchMedia && window.matchMedia('(max-width: 620px)').matches);
+    const totalCells = narrow
+      ? Math.min(MAX_INV, shown.length + ((2 - (shown.length % 2)) % 2))
+      : (shown.length >= 8 ? MAX_INV : Math.min(MAX_INV, shown.length + ((4 - (shown.length % 4)) % 4)));
+    let emptyCells = '';
+    for (let i = shown.length; i < totalCells; i++) {
+      emptyCells += '<div class="slot slot-emp" aria-hidden="true">' +
+        '<div class="slot-ico">' + EMPTY_ICON + '</div>' +
+        '<b class="slot-name">空格</b>' +
+        '<small class="slot-emp-note">' + (i === shown.length ? shown.length + ' / ' + MAX_INV + ' 格' : '') + '</small>' +
+        '</div>';
+    }
+    root.innerHTML = cards + emptyCells;
+    syncQaItems();
   }
 
   async function doEnhance(instanceId, delta, btn) {
@@ -388,11 +504,12 @@
     if (!item) return;
     const oldDur = Number(item.durability) || 0;
     const versionBefore = Number(state.char.version) || 0;
-    const card = btn ? btn.closest('.item') : null;
-    if (card) card.querySelectorAll('.du-btn').forEach((b) => { b.disabled = true; });
+    state.qaBusy = true;
+    syncQaItems();
 
     const r = await api('POST', '/api/char/' + encodeURIComponent(state.name) + '/enhance',
       { instance_id: instanceId, delta: delta });
+    state.qaBusy = false;
 
     if (r.payload && r.payload.ok && r.payload.data) {
       const d = r.payload.data;
@@ -405,8 +522,8 @@
     } else {
       const code = (r.payload && r.payload.code) || 'ERROR';
       const msg = (r.payload && r.payload.msg) || ('HTTP ' + r.status);
-      toast('err', '强化失败' + (code !== 'ERROR' ? ' · ' + code : ''), msg);
-      if (card) card.querySelectorAll('.du-btn').forEach((b) => { b.disabled = false; });
+      toast('err', '耐久调整失败' + (code !== 'ERROR' ? ' · ' + code : ''), msg);
+      syncQaItems();
       if (code === 'CHAR_NOT_FOUND' || code === 'ITEM_NOT_FOUND') loadPanel(state.name, { silent: true });
     }
   }
@@ -808,24 +925,18 @@
       return;
     }
     const rows = r.payload.data.slice().sort((a, b) => (Number(b.avg_power) || 0) - (Number(a.avg_power) || 0));
-    const maxAvg = Math.max.apply(null, rows.map((x) => Number(x.avg_power) || 0).concat([1]));
-    root.innerHTML = rows.map((row) => {
-      const avg = Number(row.avg_power) || 0;
-      const pct = Math.max(4, Math.min(100, (avg / maxAvg) * 100));
-      const cls = ['warrior', 'mage', 'rogue'].indexOf(row.class) >= 0 ? row.class : 'mage';
-      const cn = CLASS_CN[row.class] || row.class;
-      return '<div class="stat-row">' +
-        '<div class="stat-cls cls-' + cls + '"><span class="cls-dot"></span>' +
-          '<span class="cls-info"><span class="cls-name">' + esc(cn) + '</span>' +
-          '<span class="cls-count">' + esc(row.player_count) + ' 人</span></span></div>' +
-        '<div class="stat-bar" role="img" aria-label="' + esc(cn) + ' 平均战力 ' + fmt1(avg) + '">' +
-          '<div class="stat-fill" data-w="' + pct.toFixed(1) + '"></div></div>' +
-        '<div class="stat-nums"><b>平均 ' + fmt1(avg) + '</b><small>最高 ' + fmtNum(row.max_power) + '</small></div>' +
-        '</div>';
-    }).join('');
-    requestAnimationFrame(() => {
-      root.querySelectorAll('.stat-fill').forEach((el) => { el.style.width = el.dataset.w + '%'; });
-    });
+    root.innerHTML = '<table class="stats-table">' +
+      '<thead><tr><th>职业 / 人数</th><th>平均战力 · 最高战力</th></tr></thead><tbody>' +
+      rows.map((row) => {
+        const avg = Number(row.avg_power) || 0;
+        const cls = ['warrior', 'mage', 'rogue'].indexOf(row.class) >= 0 ? row.class : 'mage';
+        const cn = CLASS_CN[row.class] || row.class;
+        return '<tr>' +
+          '<td><b class="cls-' + cls + '">' + esc(cn) + '</b> ' + esc(row.player_count) + ' 人</td>' +
+          '<td>均 ' + fmt1(avg) + ' · 最高 ' + fmtNum(row.max_power) + '</td>' +
+          '</tr>';
+      }).join('') +
+      '</tbody></table>';
   }
 
   // ==========================================================================
@@ -1086,13 +1197,6 @@
     }, true);
     $('#inv-root').addEventListener('click', (e) => {
       if (e.target.closest('.item-details')) return;
-      const enhBtn = e.target.closest('button[data-act="enhance"]');
-      if (enhBtn) {
-        if (enhBtn.disabled) return;
-        clearDiscardArm(true); // 点强化就取消“待确认删除”
-        doEnhance(enhBtn.dataset.iid, Number(enhBtn.dataset.delta), enhBtn);
-        return;
-      }
       const delBtn = e.target.closest('button[data-act="discard"]');
       if (delBtn) {
         if (delBtn.disabled) return;
@@ -1100,6 +1204,17 @@
         return;
       }
       clearDiscardArm(true); // 点卡片空白处取消待确认
+    });
+
+    // 验收工具 · F2 耐久调整（卡在玩家视图是 hidden 的；即使被强行点开也要求 isQaMode 才发请求）
+    $('#qa-dur-btns').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-qa-enhance]');
+      if (!btn || btn.disabled) return;
+      if (!isQaMode()) return;
+      const sel = $('#qa-item');
+      const iid = sel && !sel.disabled ? sel.value : '';
+      if (!iid) return;
+      doEnhance(iid, Number(btn.dataset.qaEnhance), btn);
     });
 
     // 结算按钮（并发结算 ×2 只在验收模式下可用）

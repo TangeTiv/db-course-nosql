@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="MMORPG 角色装备系统演示台 · MongoDB 文档模型 · 数据库系统原理课程设计">
 <title>幻境装备台 · MMORPG 角色装备演示</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2325231f'/%3E%3Cpath d='M16 5l8 9-8 13-8-13z' fill='%23c6a36a'/%3E%3Cpath d='M16 5l8 9h-8z' fill='%23eee6d8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%233a2a3d'/%3E%3Crect x='7' y='2' width='2' height='9' fill='%23e8dcc0'/%3E%3Crect x='4' y='10' width='8' height='2' fill='%23f0c66b'/%3E%3Crect x='7' y='12' width='2' height='2' fill='%23d3654a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
-        <path d="M16 3.5 26 13l-10 15.5L6 13z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M16 3.5 26 13H16z" fill="currentColor" opacity=".55"/>
-        <path d="M16 13v10" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
+      <svg viewBox="0 0 16 16" width="30" height="30" shape-rendering="crispEdges">
+        <rect x="7" y="1" width="2" height="9" fill="#efe3c6"/>
+        <rect x="8" y="1" width="1" height="9" fill="#c9b48e"/>
+        <rect x="4" y="10" width="8" height="2" fill="#f0c66b"/>
+        <rect x="7" y="12" width="2" height="2" fill="#8a5a2b"/>
+        <rect x="6" y="14" width="4" height="1" fill="#d3654a"/>
       </svg>
     </div>
     <div class="brand-text">
       <h1>幻境装备台</h1>
-      <p>MMORPG 角色资产系统 · MongoDB 文档模型 · 数据库系统原理课程设计</p>
+      <p>MMORPG 行囊系统 · MongoDB 文档模型 · 数据库系统原理课程设计</p>
     </div>
   </div>
   <div class="topbar-right">
@@ -36,7 +38,7 @@
 </div>
 
 <main class="layout">
-  <!-- ============ 左列：角色 + 装备 ============ -->
+  <!-- ============ 左列：角色 + 行囊 ============ -->
   <div class="col-main">
 
     <!-- 角色选择 -->
@@ -81,12 +83,10 @@
       </div>
     </section>
 
-    <!-- 装备清单（F1 的 inventory 数组 + F2 入口） -->
-    <section class="card inv-card" aria-label="装备清单">
+    <!-- 行囊（F1 的 inventory 数组 + 删除 / F2 入口在验收工具） -->
+    <section class="card inv-card" aria-label="行囊">
       <div class="card-head">
-        <div class="card-title">
-          <span class="glyph" aria-hidden="true">◈</span> 装备清单
-        </div>
+        <div class="card-title"><span class="glyph" aria-hidden="true">▣</span> 行囊</div>
         <div class="inv-meta"><span id="inv-count">—</span></div>
       </div>
       <div class="inv-filter" id="inv-filter" role="group" aria-label="按槽位筛选">
@@ -97,11 +97,11 @@
         <button type="button" class="filter-btn" data-slot="boots">战靴</button>
         <button type="button" class="filter-btn" data-slot="ring">戒指</button>
       </div>
-      <p class="hint">点加减按钮调整耐久。删除装备需要点两次确认，会降低战力。</p>
+      <p class="hint">耐久只能看不能点；删除装备要连点两次「删除」确认（会掉战力）。要演示 <b>F2 改耐久</b>，先点页脚「验收模式」。</p>
       <details class="explanation section-explanation">
         <summary>说明</summary>
         <p class="hint"><b>F1 一次读全</b>。读取角色面板时一并返回背包 <code>inventory</code>。</p>
-        <p class="hint"><b>F2 调整耐久</b>。用 <code>arrayFilters</code> 按 <code>instance_id</code> 定位装备并更新 <code>durability</code>，背包顺序变化时仍能找到同一件装备。</p>
+        <p class="hint"><b>F2 调整耐久</b>。用 <code>arrayFilters</code> 按 <code>instance_id</code> 定位装备并更新 <code>durability</code>，背包顺序变化时仍能找到同一件装备（入口在「验收工具」卡）。</p>
         <p class="hint"><b>删除装备</b>。调用 <code>POST …/discard</code>，用 <code>$pull</code> 移除装备，重算 <code>stats</code>，递增 <code>version</code>。</p>
       </details>
       <div id="inv-root" class="inv-grid" aria-live="polite"></div>
@@ -115,8 +115,9 @@
     <section class="card settle-card" aria-label="副本结算">
       <div class="card-head">
         <div class="card-title"><span class="glyph" aria-hidden="true">✦</span> 副本结算</div>
+        <span class="tag tag-line">铁匠铺</span>
       </div>
-      <p class="settle-desc">花金币结算一件新装备</p>
+      <p class="settle-desc">花金币结算一件新装备，直接放进行囊</p>
       <div id="settle-root">
         <div class="sk sk-line w60" style="margin-bottom:10px"></div>
         <div class="sk sk-line w100"></div>
@@ -137,13 +138,32 @@
         <div class="card-title"><span class="glyph" aria-hidden="true">⚙</span> 验收工具</div>
         <span class="tag tag-qa">仅验收 · 非玩家功能</span>
       </div>
-      <p class="hint">下面的按钮只用于验收时演示 <b>F6 乐观锁</b>：用同一个 <code>version</code> 同时发两笔相同的结算，必得「1 个 200 + 1 个 409 VERSION_CONFLICT」。玩家界面不显示这一块。</p>
-      <div class="btn-row">
-        <button type="button" id="btn-concurrent" class="btn btn-ghost" disabled
-                title="用同一个 version 同时发两次结算：一次 200、一次 409 VERSION_CONFLICT（F6 乐观锁）">并发结算 ×2（验收）</button>
+      <p class="hint">下面两块只在验收 / 答辩时用，玩家界面里不出现。默认玩家视图看不到这张卡。</p>
+
+      <div class="qa-block">
+        <h4>耐久调整（F2 验收）</h4>
+        <p class="hint">按 <code>instance_id</code> 用 <code>arrayFilters</code> 更新 <code>durability</code>（<code>delta</code> 取 −10..10）。改耐久<b>不改战力</b>，但 <code>version</code> +1。</p>
+        <div class="qa-f2-row">
+          <select id="qa-item" class="settle-select" aria-label="选择要调整耐久的装备"></select>
+          <div class="dur-btns" id="qa-dur-btns" role="group" aria-label="调整耐久">
+            <button type="button" class="qbtn" data-qa-enhance="-5" title="降低耐久 5 点">−5</button>
+            <button type="button" class="qbtn" data-qa-enhance="-1" title="降低耐久 1 点">−1</button>
+            <button type="button" class="qbtn" data-qa-enhance="1" title="提高耐久 1 点">+1</button>
+            <button type="button" class="qbtn" data-qa-enhance="5" title="提高耐久 5 点">+5</button>
+          </div>
+        </div>
       </div>
-      <div id="concurrent-result-root" aria-live="polite"></div>
-      <p class="hint"><b>F6 乐观锁</b>：两次请求使用同一个版本号，成功写入会让另一笔请求的版本失效；一条带 <code>version</code> 条件的 <code>findOneAndUpdate</code>，单文档原子，不加锁、不开事务。</p>
+
+      <div class="qa-block">
+        <h4>并发结算（F6 验收）</h4>
+        <p class="hint">用同一个 <code>version</code> 同时发两笔相同的结算，必得「1 个 200 + 1 个 409 VERSION_CONFLICT」。</p>
+        <div class="btn-row">
+          <button type="button" id="btn-concurrent" class="btn btn-ghost" disabled
+                  title="用同一个 version 同时发两次结算：一次 200、一次 409 VERSION_CONFLICT（F6 乐观锁）">并发结算 ×2（验收）</button>
+        </div>
+        <div id="concurrent-result-root" aria-live="polite"></div>
+        <p class="hint"><b>F6 乐观锁</b>：两次请求使用同一个版本号，成功写入会让另一笔请求的版本失效；一条带 <code>version</code> 条件的 <code>findOneAndUpdate</code>，单文档原子，不加锁、不开事务。</p>
+      </div>
     </section>
 
     <!-- 接口调用流水 -->
@@ -190,7 +210,7 @@
   <p>数据库系统原理课程设计 · 游戏角色装备系统（MongoDB） · <code>web/server.py</code> 只用 Python 标准库 · 页面数据全部来自 <code>/api/*</code></p>
   <p class="footer-sub">M3 · sa2360 · 接口契约 v1.1（6 个接口：含 discard；字段名 / 集合名 / 路径与小组契约一致） ·
     <button type="button" id="qa-toggle" class="qa-toggle" aria-pressed="false"
-            title="验收 / 答辩时打开：显示「并发结算 ×2」验收工具（也可在地址后加 ?qa=1）">验收模式 · 关</button></p>
+            title="验收 / 答辩时打开：显示「验收工具」卡（F2 耐久调整 + 并发结算 ×2；也可在地址后加 ?qa=1）">验收模式 · 关</button></p>
 </footer>
 
 <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
